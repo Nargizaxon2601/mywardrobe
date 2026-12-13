@@ -1,4 +1,4 @@
-import { createModelScene } from './model3d.js';
+import { createModelScene } from './human/human.js';
 // MyWardrobe — asosiy ilova (hash router, sahifalar)
 
 /* ---------- holat ---------- */
@@ -560,7 +560,7 @@ pages.settings = () => {
       <p class="muted" style="margin:12px 0;font-size:13.5px">${u.gender === 'm' ? '♂ ' + t('3d.male') : '♀ ' + t('3d.female')} · 📏 ${u.h || '—'} ${t('u.cm')} · ⚖ ${u.w || '—'} ${t('u.kg')}</p>
       <div class="row"><a class="btn btn-ghost btn-sm" href="#/studio">⬡ 3D Studio</a><button class="btn btn-ghost btn-sm" id="logoutBtn">⎋ ${t('au.logout')}</button></div>`; })()
       : `<b>${t('au.profile')}</b><p class="muted" style="margin:6px 0 12px;font-size:13.5px">${t('au.profileNote')}</p><div class="row"><button class="btn btn-primary btn-sm" data-auth="signup">${t('au.signup')}</button><button class="btn btn-ghost btn-sm" data-auth="login">${t('au.login')}</button></div>`}</div>
-    <div class="glass panel"><b>${t('set.lang')}</b><div class="tabs" style="margin-top:12px">${[['uz', '🇺🇿 O‘zbek'], ['en', '🇬🇧 English'], ['ru', '🇷🇺 Русский']].map(([l, n]) => `<button class="tab ${l === LANG ? 'on' : ''}" data-lang="${l}">${n}</button>`).join('')}</div></div>
+    <div class="glass panel"><b>${t('set.lang')}</b><div class="tabs" style="margin-top:12px">${[['uz', 'O‘zbek'], ['en', 'English'], ['ru', 'Русский']].map(([l, n]) => `<button class="tab ${l === LANG ? 'on' : ''}" data-lang="${l}">${n}</button>`).join('')}</div></div>
     <div class="glass panel"><b>${t('set.theme')}</b><div class="tabs" style="margin-top:12px"><button class="tab ${store.theme !== 'light' ? 'on' : ''}" data-theme="dark">☾ ${t('set.dark')}</button><button class="tab ${store.theme === 'light' ? 'on' : ''}" data-theme="light">☀ ${t('set.light')}</button></div></div>
     <div class="glass panel"><b>${t('set.reset')}</b><p class="muted" style="margin:6px 0 12px;font-size:13px">${t('w.total', { n: store.items.length })}</p><button class="btn btn-ghost" id="resetBtn">↺ ${t('set.reset')}</button></div>
     <div class="glass panel"><b>${t('set.about')}</b><p class="muted" style="margin-top:8px;line-height:1.5">${t('set.aboutT')}</p><p style="margin-top:10px" class="grad-text"><b>${t('slogan')}</b></p></div>
@@ -756,7 +756,6 @@ function applyStatic() {
   document.documentElement.lang = LANG;
   $$('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   $$('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
-  $('#langFlag').textContent = { uz: '🇺🇿', en: '🇬🇧', ru: '🇷🇺' }[LANG];
   $('#langCode').textContent = LANG.toUpperCase();
   $$('#langMenu button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
 }

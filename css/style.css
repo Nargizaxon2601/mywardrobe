@@ -604,3 +604,14 @@ body.logged-in .auth,body.logged-in .auth.btn-outline{display:none!important}
 html,body{overflow-x:clip}
 @media (max-width:900px){.chat-wrap>*{min-width:0}.chat-in input{min-width:0}.model-wrap{max-width:100%}}
 @media (max-width:900px){body.landing:not(.logged-in) .auth.btn-outline{display:inline-flex!important}}
+/* v5: consistent SVG icons */
+.ic{width:19px;height:19px;display:block}
+.icon-btn .ic{width:19px;height:19px}
+.bell{position:relative}
+.theme-pill .ic{width:16px;height:16px}
+.lang-btn{display:inline-flex;align-items:center;gap:6px}
+.lang-btn .ic{width:17px;height:17px}.lang-btn .ic.chev{width:14px;height:14px;opacity:.8}
+#langFlag{display:inline-flex}
+.lang-menu button b{display:inline-block;min-width:30px;color:#c084fc}
+@media (min-width:1101px){.st3{align-items:start}.st-stage{position:sticky;top:68px;height:calc(100vh - 68px);min-height:560px}.st-side{position:sticky;top:68px;height:calc(100vh - 68px);overflow:auto}}
+@media (min-width:901px){.body-chip{top:auto;bottom:16px;right:auto;left:24px}}

@@ -27,8 +27,8 @@ Til: **O‘zbek / English / Русский**. Qorong‘i va yorug‘ mavzu.
 ## Texnologiyalar
 - HTML, CSS, JavaScript (ES modules), build kerak emas
 - Kiyim va model tasvirlari loyiha dizayn maketlaridan olingan va [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) bilan 4x tiniqlashtirilgan (`assets/img/`)
-- 3D: [three.js](https://threejs.org) r160 (`js/vendor/three`, MIT), `js/model3d.js` — GLB model, kiyim ranglari shader orqali, qomat suyak (bone) masshtabi bilan
-- 3D modellar three.js misollaridan: erkak — Ready Player Me avatari, ayol — Mixamo “Michelle” (`assets/models/`)
+- 3D: [three.js](https://threejs.org) r160 (`js/vendor/three`, MIT) va `js/human/` — realistik odam modeli: tana bo‘y/vazn bo‘yicha MakeHuman morflari bilan o‘zgaradi, kiyimlar (futbolka, sviter, ko‘ylak, kurtka, shim, jinsi, poyabzal) tanaga moslab kiydiriladi (.mhclo fitting)
+- Odam tanasi, soch va kiyim modellari: MakeHuman hamjamiyatining CC0 (jamoat mulki) assetlari (`assets/human/`, mualliflar ro‘yxati `assets/human/ASSETS-source.md`); tana va kiyim moslash kodi [VRM Avatar Maker](https://github.com/ffunch/vrm-avatar-maker) loyihasidan (MIT, `js/human/LICENSE`)
 - Ma’lumotlar brauzerning `localStorage`ida saqlanadi (backend yo‘q — prototip)
 
 ## Ishga tushirish
@@ -46,6 +46,6 @@ js/i18n.js          — UZ/EN/RU tarjimalar
 js/data.js          — kiyim SVG chizmalari va demo garderob
 assets/img/         — kiyim va model suratlari
 js/app.js           — router va barcha sahifalar
-js/model3d.js       — 3D model sahnasi (aylantirish, kiyim, qomat)
-assets/models/      — 3D modellar (.glb)
+js/human/           — 3D odam modeli (aylantirish, kiyim, qomat)
+assets/human/       — tana, soch, kiyim ma’lumotlari va teksturalari (CC0)
 ```
