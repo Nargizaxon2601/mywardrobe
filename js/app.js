@@ -1,3 +1,4 @@
+import { createModelScene } from './model3d.js';
 // MyWardrobe — asosiy ilova (hash router, sahifalar)
 
 /* ---------- holat ---------- */
@@ -13,6 +14,8 @@ const store = {
   gender: LS.get('gender', 'male'),
   theme: LS.get('theme', 'dark'),
   studio: LS.get('studio3', null),
+  body: LS.get('body', { f: { h: 165, w: 58 }, m: { h: 178, w: 74 } }),
+  user: LS.get('user', null),
 };
 const save = (k) => LS.set(k === 'items' ? 'items3' : k, store[k]);
 
@@ -108,7 +111,7 @@ pages.home = (q, params) => {
       <p>${t('home.sub')}</p>
       <div class="cta">
         <a class="btn btn-primary btn-xl" href="#/wardrobe">${t('home.start')} <span>→</span></a>
-        <a class="btn btn-outline btn-xl" href="#/studio"><span class="play">▶</span> ${t('home.video')}</a>
+        <a class="btn btn-outline btn-xl" href="#/studio"><span class="play">▶</span> ${t('home.demo')}</a>
       </div>
       <div class="beta-row">
         <div class="faces">${looks.map(l => `<img src="assets/img/${l}.jpg" alt="">`).join('')}<img src="assets/img/tryon-orig.jpg" alt=""></div>
@@ -386,9 +389,13 @@ pages.studio = () => {
     </aside>
     <section class="st-stage" id="stStage">
       <div class="gender-pill"><button data-g="f">♀ ${t('3d.female')}</button><button data-g="m">♂ ${t('3d.male')}</button></div>
-      <div class="st-model"><img id="stImg" alt="model"></div>
+      <div class="mode-pill"><button data-mode="3d" class="on">⬡ 3D</button><button data-mode="photo">📷 ${t('3d.photo')}</button></div>
+      <div class="body-chip" id="bodyChip"></div>
+      <div class="st-3d" id="st3d"><div class="loader">${t('3d.loading')}</div></div>
+      <div class="st-model" id="stPhoto" hidden><img id="stImg" alt="model"></div>
+      <p class="drag-hint">🖐 ${t('sm.drag')}</p>
       <div class="st-rail glass">
-        <button data-a="spin" title="360°">⟳<small>360°</small></button>
+        <button data-a="spin" title="360°" class="on">⟳<small>360°</small></button>
         <button data-a="zin">＋</button><button data-a="zout">−</button>
         <button data-a="center">✥</button>
         <button data-a="play">▶</button>
@@ -404,15 +411,32 @@ pages.studio = () => {
     </section>
   </div>`;
   document.body.classList.add('studio-mode');
-  cleanup = () => { clearInterval(timer); document.body.classList.remove('studio-mode'); };
+  cleanup = () => { clearInterval(timer); if (sc3) sc3.dispose(); document.body.classList.remove('studio-mode'); };
   const persist = () => { store.studio = { gender: g, f: sel.f, m: sel.m, bg }; LS.set('studio3', store.studio); };
   const cur = () => sel[g];
   const curItems = () => ({ outer: byId(cur().outer), top: byId(cur().top), pants: byId(cur().pants), shoes: byId(cur().shoes), acc: byId(cur().acc) });
+  let mode = '3d';
+  const VIEW3D = ['front', 'side', 'back'];
   const drawStage = () => {
     $$('.gender-pill [data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === g));
-    const img = $('#stImg'); img.src = `assets/img/${VIEWS[g][view]}.jpg`; img.classList.toggle('soft', g === 'm'); img.style.transform = `scale(${zoom})`;
-    $('#stViews').innerHTML = VIEWS[g].slice(1).map((v, i) => `<button class="${view === i + 1 ? 'on' : ''}" data-v="${i + 1}"><img src="assets/img/${v}.jpg" alt=""></button>`).join('');
+    $$('.mode-pill [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+    $('#st3d').hidden = mode !== '3d'; $('#stPhoto').hidden = mode !== 'photo'; $('.drag-hint').hidden = mode !== '3d';
+    const img = $('#stImg'); img.src = `assets/img/${VIEWS[g][view]}.jpg`; img.style.transform = `scale(${zoom})`; img.classList.toggle('soft', g === 'm');
+    const bd = store.body[g]; const bmi = bd.w / Math.pow(bd.h / 100, 2);
+    $('#bodyChip').innerHTML = `📏 ${bd.h} ${t('u.cm')} · ⚖ ${bd.w} ${t('u.kg')} · ${t(bmi < 18.5 ? 'bt.slim' : bmi < 25 ? 'bt.normal' : bmi < 30 ? 'bt.full' : 'bt.plus')}`;
+    $('#stViews').innerHTML = mode === '3d'
+      ? VIEW3D.map(v => `<button class="v3" data-v3="${v}">${t('3d.' + v)}</button>`).join('')
+      : VIEWS[g].slice(1).map((v, i) => `<button class="${view === i + 1 ? 'on' : ''}" data-v="${i + 1}"><img src="assets/img/${v}.jpg" alt=""></button>`).join('');
   };
+  const outfitColors = () => { const o = curItems(); return { outer: o.outer, top: o.top, pants: o.pants, shoes: o.shoes }; };
+  const hideLoader = () => { const l = $('#st3d .loader'); if (l) l.style.display = 'none'; };
+  const showLoader = (txt) => { let l = $('#st3d .loader'); if (!l) { $('#st3d').insertAdjacentHTML('beforeend', '<div class="loader"></div>'); l = $('#st3d .loader'); } l.textContent = txt; l.style.display = ''; };
+  let sc3 = null;
+  try {
+    sc3 = createModelScene($('#st3d'), { gender: g, height: store.body[g].h, weight: store.body[g].w, outfit: {} });
+    sc3.setRotate(true);
+    sc3.ready.then(() => { hideLoader(); sc3.setOutfit(outfitColors()); }).catch(() => showLoader('3D model yuklanmadi'));
+  } catch (e) { mode = 'photo'; }
   const drawScore = () => {
     const o = curItems(); const sc = scoreOutfit(o, 'daily');
     const R = 30, C = 2 * Math.PI * R;
@@ -424,8 +448,14 @@ pages.studio = () => {
     $$('.st-menu [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === tab));
     const p = $('#stPanel');
     if (tab === 'look') {
+      const bd = store.body[g];
       p.innerHTML = `<div class="glass panel"><b>${t('sm.gender')}</b><div class="tabs" style="margin:10px 0 16px"><button class="tab ${g === 'f' ? 'on' : ''}" data-g="f">♀ ${t('3d.female')}</button><button class="tab ${g === 'm' ? 'on' : ''}" data-g="m">♂ ${t('3d.male')}</button></div>
-        <b>${t('sm.bgTitle')}</b><div class="bg-opts">${['purple', 'night', 'light'].map(b => `<button class="bg-opt bg-${b} ${bg === b ? 'on' : ''}" data-bg="${b}"></button>`).join('')}</div></div>`;
+        <b>${t('sm.body')}</b><p class="muted" style="font-size:13px;margin:4px 0 10px">${t('sm.bodyNote')}</p>
+        <label class="rng">${t('sm.height')}: <b id="hVal">${bd.h}</b> ${t('u.cm')}<input type="range" id="hIn" min="140" max="210" value="${bd.h}"></label>
+        <label class="rng">${t('sm.weight')}: <b id="wVal">${bd.w}</b> ${t('u.kg')}<input type="range" id="wIn" min="38" max="150" value="${bd.w}"></label>
+        <b style="display:block;margin-top:16px">${t('sm.bgTitle')}</b><div class="bg-opts">${['purple', 'night', 'light'].map(b => `<button class="bg-opt bg-${b} ${bg === b ? 'on' : ''}" data-bg="${b}"></button>`).join('')}</div></div>`;
+      const upd = () => { const h = +$('#hIn').value, w = +$('#wIn').value; $('#hVal').textContent = h; $('#wVal').textContent = w; store.body[g] = { h, w }; save('body'); if (store.user) { const us = LS.get('users', {}); const me = us[store.user.email]; if (me && (me.gender || 'f') === g) { me.h = h; me.w = w; LS.set('users', us); } } if (sc3) sc3.setBody(h, w); drawStage(); };
+      $('#hIn').oninput = upd; $('#wIn').oninput = upd;
       return;
     }
     const cats = tab === 'acc' ? CATS.filter(c => c[0] === 'acc') : CATS.filter(c => c[0] !== 'acc');
@@ -443,12 +473,17 @@ pages.studio = () => {
   const all = () => { drawStage(); drawScore(); drawPanel(); drawCombo(); };
   all();
   const setView = (v) => { view = (v + VIEWS[g].length) % VIEWS[g].length; drawStage(); };
-  const setG = (x) => { g = x; view = 0; zoom = 1; persist(); all(); };
-  const refresh = () => { persist(); drawPanel(); drawCombo(); drawScore(); };
+  const setG = (x) => {
+    g = x; view = 0; zoom = 1; persist(); all();
+    if (sc3) { showLoader(t('3d.loading')); Promise.resolve(sc3.setGender(g)).then(() => { hideLoader(); sc3.setBody(store.body[g].h, store.body[g].w); sc3.setOutfit(outfitColors()); }); }
+  };
+  const refresh = () => { persist(); drawPanel(); drawCombo(); drawScore(); if (sc3) sc3.setOutfit(outfitColors()); };
   $('#st3').onclick = (e) => {
     const b = e.target.closest('button,a,.empty'); if (!b) return;
     const d = b.dataset;
     if (d.g) setG(d.g);
+    else if (d.mode) { mode = d.mode; drawStage(); }
+    else if (d.v3) { if (sc3) sc3.view(d.v3); $('[data-a=spin]').classList.remove('on'); }
     else if (d.t) { tab = d.t; drawPanel(); }
     else if (d.m) { tab = d.m; drawPanel(); }
     else if (d.c) { cat = d.c; drawPanel(); }
@@ -462,6 +497,15 @@ pages.studio = () => {
       tab = d.slot === 'acc' ? 'acc' : 'clothes'; cat = d.slot; drawPanel();
     } else if (d.a) {
       const a = d.a;
+      if (mode === '3d' && sc3) {
+        if (a === 'prev') sc3.rotateBy(-Math.PI / 4);
+        if (a === 'next') sc3.rotateBy(Math.PI / 4);
+        if (a === 'spin' || a === 'play') { sc3.setRotate(!sc3.rotating); $('[data-a=spin]').classList.toggle('on', sc3.rotating); $('[data-a=play]').textContent = sc3.rotating ? '❚❚' : '▶'; }
+        if (a === 'zin') sc3.zoom(0.85);
+        if (a === 'zout') sc3.zoom(1.18);
+        if (a === 'center') sc3.reset();
+        return;
+      }
       if (a === 'prev') setView(view - 1);
       if (a === 'next' || a === 'spin') setView(view + 1);
       if (a === 'zin') { zoom = Math.min(1.8, zoom + 0.2); drawStage(); }
@@ -512,6 +556,10 @@ pages.settings = () => {
   app.innerHTML = `
   <div class="page-head"><div><h1>⚙ ${t('set.title')}</h1></div></div>
   <div class="settings">
+    <div class="glass panel profile-card">${store.user ? (() => { const u = LS.get('users', {})[store.user.email] || {}; return `<div class="row"><span class="avatar-big">${esc(store.user.name.slice(0, 1).toUpperCase())}</span><div><b>${esc(store.user.name)}</b><p class="muted" style="font-size:13px">${esc(store.user.email)}</p></div></div>
+      <p class="muted" style="margin:12px 0;font-size:13.5px">${u.gender === 'm' ? '♂ ' + t('3d.male') : '♀ ' + t('3d.female')} · 📏 ${u.h || '—'} ${t('u.cm')} · ⚖ ${u.w || '—'} ${t('u.kg')}</p>
+      <div class="row"><a class="btn btn-ghost btn-sm" href="#/studio">⬡ 3D Studio</a><button class="btn btn-ghost btn-sm" id="logoutBtn">⎋ ${t('au.logout')}</button></div>`; })()
+      : `<b>${t('au.profile')}</b><p class="muted" style="margin:6px 0 12px;font-size:13.5px">${t('au.profileNote')}</p><div class="row"><button class="btn btn-primary btn-sm" data-auth="signup">${t('au.signup')}</button><button class="btn btn-ghost btn-sm" data-auth="login">${t('au.login')}</button></div>`}</div>
     <div class="glass panel"><b>${t('set.lang')}</b><div class="tabs" style="margin-top:12px">${[['uz', '🇺🇿 O‘zbek'], ['en', '🇬🇧 English'], ['ru', '🇷🇺 Русский']].map(([l, n]) => `<button class="tab ${l === LANG ? 'on' : ''}" data-lang="${l}">${n}</button>`).join('')}</div></div>
     <div class="glass panel"><b>${t('set.theme')}</b><div class="tabs" style="margin-top:12px"><button class="tab ${store.theme !== 'light' ? 'on' : ''}" data-theme="dark">☾ ${t('set.dark')}</button><button class="tab ${store.theme === 'light' ? 'on' : ''}" data-theme="light">☀ ${t('set.light')}</button></div></div>
     <div class="glass panel"><b>${t('set.reset')}</b><p class="muted" style="margin:6px 0 12px;font-size:13px">${t('w.total', { n: store.items.length })}</p><button class="btn btn-ghost" id="resetBtn">↺ ${t('set.reset')}</button></div>
@@ -519,6 +567,7 @@ pages.settings = () => {
   </div>`;
   $$('[data-lang]', app).forEach(b => b.onclick = () => { window.LANG = b.dataset.lang; localStorage.setItem('mw_lang', LANG); applyStatic(); route(); });
   $$('[data-theme]', app).forEach(b => b.onclick = () => { store.theme = b.dataset.theme; save('theme'); document.body.classList.toggle('light', store.theme === 'light'); route(); });
+  const lo = $('#logoutBtn'); if (lo) lo.onclick = logout;
   $('#resetBtn').onclick = () => { ['items3', 'outfits', 'plan', 'studio3'].forEach(k => localStorage.removeItem('mw_' + k)); store.items = structuredClone(DEMO_ITEMS); store.outfits = []; store.plan = {}; store.studio = null; toast(t('set.resetDone')); route(); };
 };
 
@@ -641,6 +690,67 @@ pages.stats = () => {
   </div>`;
 };
 
+
+/* ---------- Kirish / Ro'yxatdan o'tish (demo, brauzerda saqlanadi) ---------- */
+async function hashPw(pw) {
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('mw:' + pw)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch { let h = 0; for (const c of 'mw:' + pw) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h; }
+}
+function drawUser() {
+  const u = store.user;
+  document.body.classList.toggle('logged-in', !!u);
+  const chip = $('#userChip');
+  chip.innerHTML = u ? `<span>${esc(u.name.slice(0, 1).toUpperCase())}</span>` : '';
+  chip.title = u ? u.name : '';
+}
+function authModal(kind = 'login') {
+  const signup = kind === 'signup';
+  modal(`<div class="auth-box">
+    <div class="tabs auth-tabs"><button class="tab ${!signup ? 'on' : ''}" data-k="login">${t('au.login')}</button><button class="tab ${signup ? 'on' : ''}" data-k="signup">${t('au.signup')}</button></div>
+    <h3>${signup ? t('au.signupTitle') : t('au.loginTitle')}</h3>
+    <form id="authForm" novalidate>
+      ${signup ? `<label>${t('au.name')}</label><input class="inp" name="name" required minlength="2" autocomplete="name">` : ''}
+      <label>${t('au.email')}</label><input class="inp" name="email" type="email" required autocomplete="email">
+      <label>${t('au.pass')}</label><input class="inp" name="pass" type="password" required minlength="6" autocomplete="${signup ? 'new-password' : 'current-password'}">
+      ${signup ? `<label>${t('sm.gender')}</label><div class="tabs" id="auG"><button type="button" class="tab on" data-g="f">♀ ${t('3d.female')}</button><button type="button" class="tab" data-g="m">♂ ${t('3d.male')}</button></div>
+      <div class="row" style="gap:12px"><div style="flex:1"><label>${t('sm.height')} (${t('u.cm')})</label><input class="inp" name="h" type="number" min="120" max="220" value="165"></div>
+      <div style="flex:1"><label>${t('sm.weight')} (${t('u.kg')})</label><input class="inp" name="w" type="number" min="30" max="200" value="58"></div></div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">${t('au.bodyWhy')}</p>` : ''}
+      <p class="auth-err" id="authErr"></p>
+      <div class="actions"><button type="button" class="btn btn-ghost" id="auCancel">${t('cancel')}</button><button class="btn btn-primary">${signup ? t('au.signup') : t('au.login')}</button></div>
+      <p class="muted" style="font-size:12px;margin-top:12px">🔒 ${t('au.demo')}</p>
+    </form></div>`, (box, close) => {
+    let gsel = 'f';
+    $('.auth-tabs', box).onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { close(); authModal(b.dataset.k); } };
+    $('#auCancel', box).onclick = close;
+    const gg = $('#auG', box);
+    if (gg) gg.onclick = (e) => { const b = e.target.closest('[data-g]'); if (!b) return; gsel = b.dataset.g; $$('.tab', gg).forEach(x => x.classList.toggle('on', x === b)); const f = $('#authForm', box); f.h.value = gsel === 'f' ? 165 : 178; f.w.value = gsel === 'f' ? 58 : 74; };
+    $('#authForm', box).onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target; const err = $('#authErr', box);
+      const email = f.email.value.trim().toLowerCase(), pass = f.pass.value;
+      if (signup && f.name.value.trim().length < 2) return err.textContent = t('au.eName');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err.textContent = t('au.eEmail');
+      if (pass.length < 6) return err.textContent = t('au.ePass');
+      const users = LS.get('users', {}); const hash = await hashPw(pass);
+      if (signup) {
+        if (users[email]) return err.textContent = t('au.eExists');
+        const h = Math.min(220, Math.max(120, +f.h.value || 165)), w = Math.min(200, Math.max(30, +f.w.value || 58));
+        users[email] = { name: f.name.value.trim(), hash, gender: gsel, h, w, created: Date.now() };
+        LS.set('users', users);
+        store.body[gsel] = { h: Math.min(210, Math.max(140, h)), w: Math.min(150, Math.max(38, w)) }; save('body');
+        store.studio = { ...(store.studio || {}), gender: gsel }; LS.set('studio3', store.studio);
+      } else {
+        if (!users[email] || users[email].hash !== hash) return err.textContent = t('au.eWrong');
+        const u = users[email]; if (u.gender) { store.studio = { ...(store.studio || {}), gender: u.gender }; LS.set('studio3', store.studio); }
+      }
+      store.user = { email, name: users[email].name }; save('user');
+      close(); drawUser(); toast(t('au.welcome', { n: users[email].name }));
+      location.hash = signup ? '#/studio' : (location.hash || '#/wardrobe'); route();
+    };
+  });
+}
+function logout() { store.user = null; save('user'); drawUser(); toast(t('au.bye')); location.hash = '#/'; }
+
 /* ---------- router ---------- */
 function applyStatic() {
   document.documentElement.lang = LANG;
@@ -673,7 +783,15 @@ $('#menuToggle').onclick = () => $('#sidebar').classList.toggle('open');
 $('#globalSearch').onkeydown = (e) => { if (e.key === 'Enter') { $('#searchPop').hidden = true; location.hash = '#/wardrobe?q=' + encodeURIComponent(e.target.value); } };
 $('#searchBtn').onclick = (e) => { e.stopPropagation(); const p = $('#searchPop'); p.hidden = !p.hidden; if (!p.hidden) $('#globalSearch').focus(); };
 $('#searchPop').onclick = (e) => e.stopPropagation();
+$('#bellBtn').onclick = (e) => {
+  e.stopPropagation(); const p = $('#notifPop'); p.hidden = !p.hidden; $('#bellBtn em')?.remove();
+  p.innerHTML = `<b>${t('nt.title')}</b><a href="#/calendar">🌤 ${t('nt.1')}</a><a href="#/outfits">✦ ${t('nt.2')}</a><a href="#/stats">📊 ${t('nt.3')}</a>`;
+};
+document.addEventListener('click', () => { $('#notifPop').hidden = true; });
 document.addEventListener('click', () => { $('#searchPop').hidden = true; });
 window.addEventListener('hashchange', route);
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-auth]'); if (a) { e.preventDefault(); authModal(a.dataset.auth); } });
+$('#userChip').onclick = (e) => { e.preventDefault(); location.hash = '#/settings'; };
 applyStatic();
+drawUser();
 route();

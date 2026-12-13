@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.js" } }</script>
 </head>
 <body>
 <div class="bg-orbs"><i></i><i></i><i></i></div>
@@ -35,7 +36,7 @@
   </nav>
   <div class="top-actions">
     <button class="icon-btn round" id="searchBtn" title="Search">⌕</button>
-    <button class="icon-btn round bell" title="Bildirishnomalar">🔔<em></em></button>
+    <button class="icon-btn round bell" id="bellBtn" title="Bildirishnomalar">🔔<em></em></button>
     <div class="theme-pill" id="themeBtn" title="Theme"><span class="sun">☀</span><span class="moon">☾</span></div>
     <div class="lang">
       <button class="lang-btn" id="langBtn"><span id="langFlag">🇺🇿</span> <span id="langCode">UZ</span> ▾</button>
@@ -45,11 +46,12 @@
         <button data-lang="ru">🇷🇺 RU · Русский</button>
       </div>
     </div>
-    <a href="#/wardrobe" class="btn btn-outline auth" data-i18n="tn.login">Kirish</a>
-    <a href="#/wardrobe" class="btn btn-primary auth" data-i18n="tn.signup">Ro‘yxatdan o‘tish</a>
-    <a href="#/settings" class="avatar-chip app-only" title="Profil"><img src="assets/img/tryon-orig.jpg" alt=""></a>
+    <a href="#" class="btn btn-outline auth" data-auth="login" data-i18n="tn.login">Kirish</a>
+    <a href="#" class="btn btn-primary auth" data-auth="signup" data-i18n="tn.signup">Ro‘yxatdan o‘tish</a>
+    <a href="#/settings" class="avatar-chip user-chip" id="userChip" title="Profil"></a>
   </div>
 </header>
+<div class="notif-pop" id="notifPop" hidden></div>
 <div class="search-pop" id="searchPop" hidden><input id="globalSearch" data-i18n-ph="searchPh" placeholder="Kiyim qidirish..."></div>
 
 <div class="layout">

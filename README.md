@@ -14,7 +14,8 @@ MyWardrobe — kiyimlarni raqamli garderobda saqlash, sun’iy intellekt yordami
 | Mening garderobim | Kategoriyalar, qidiruv, sevimlilar, kiyim qo‘shish (surat yuklansa AI rangni aniqlaydi) |
 | AI Stilist | Chat: bugungi obraz, universitet, mavsum, uchrashuv, rang maslahatlari |
 | Kombinatsiyalar | Vaziyat / mavsum / rang bo‘yicha AI kombinatsiyalar, moslik foizi, saqlash |
-| 3D Studio | Ayol va erkak model, old/yon/orqa ko‘rinishlar, kiyim va aksessuar tanlash, obraz bahosi, fon, kombinatsiyani saqlash |
+| 3D Studio | Haqiqiy 3D model (ayol / erkak), sichqoncha yoki barmoq bilan 360° aylantirish, avto-aylanish, kattalashtirish, old/yon/orqa; tanlangan kiyim rangi model ustida darhol o‘zgaradi; **bo‘y va vazn** bo‘yicha qomat moslashadi; foto rejimi, obraz bahosi, fon, saqlash |
+| Kirish / Ro‘yxatdan o‘tish | Ism, email, parol (SHA-256 xesh), jins, bo‘y va vazn; profil Sozlamalar sahifasida, chiqish (demo: ma’lumotlar faqat brauzerda) |
 | Virtual Try-On | Asl surat → kiyib ko‘rish natijasi (demo), o‘z suratingizni yuklash |
 | Sozlamalar | Til, mavzu, demo ma’lumotlarni tiklash |
 | Kiyim taqvimi | Haftalik / oylik reja, ob-havo, obrazni almashtirish |
@@ -26,7 +27,9 @@ Til: **O‘zbek / English / Русский**. Qorong‘i va yorug‘ mavzu.
 ## Texnologiyalar
 - HTML, CSS, JavaScript (ES modules), build kerak emas
 - Kiyim va model tasvirlari loyiha dizayn maketlaridan olingan va [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) bilan 4x tiniqlashtirilgan (`assets/img/`)
-- Ma’lumotlar brauzerning `localStorage`ida saqlanadi
+- 3D: [three.js](https://threejs.org) r160 (`js/vendor/three`, MIT), `js/model3d.js` — GLB model, kiyim ranglari shader orqali, qomat suyak (bone) masshtabi bilan
+- 3D modellar three.js misollaridan: erkak — Ready Player Me avatari, ayol — Mixamo “Michelle” (`assets/models/`)
+- Ma’lumotlar brauzerning `localStorage`ida saqlanadi (backend yo‘q — prototip)
 
 ## Ishga tushirish
 ```bash
@@ -43,4 +46,6 @@ js/i18n.js          — UZ/EN/RU tarjimalar
 js/data.js          — kiyim SVG chizmalari va demo garderob
 assets/img/         — kiyim va model suratlari
 js/app.js           — router va barcha sahifalar
+js/model3d.js       — 3D model sahnasi (aylantirish, kiyim, qomat)
+assets/models/      — 3D modellar (.glb)
 ```
