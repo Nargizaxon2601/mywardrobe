@@ -498,3 +498,5 @@ body.studio-mode .content{padding:0}
 .bg-opt.bg-purple{background:linear-gradient(#3b1a80,#120830)}.bg-opt.bg-night{background:linear-gradient(#1a1a2e,#05050d)}.bg-opt.bg-light{background:linear-gradient(#f4eeff,#d9c9ff)}
 @media (max-width:1400px){.st3{grid-template-columns:230px 1fr 440px}.st-grid{grid-template-columns:repeat(3,1fr)}.cat-chips{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1100px){.st3{grid-template-columns:1fr}.st-side{display:none}.st-stage{height:640px}.body.studio-mode .app-nav{display:none}}
+.st-model img,.model-wrap,.stage-model{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 20%,#000 88%,transparent 100%),linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 20%,#000 88%,transparent 100%),linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%);mask-composite:intersect}
+.st-model img.soft{-webkit-mask-image:radial-gradient(ellipse 46% 50% at 50% 55%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 46% 50% at 50% 55%,#000 45%,transparent 100%)}

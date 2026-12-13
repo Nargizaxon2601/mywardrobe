@@ -410,7 +410,7 @@ pages.studio = () => {
   const curItems = () => ({ outer: byId(cur().outer), top: byId(cur().top), pants: byId(cur().pants), shoes: byId(cur().shoes), acc: byId(cur().acc) });
   const drawStage = () => {
     $$('.gender-pill [data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === g));
-    const img = $('#stImg'); img.src = `assets/img/${VIEWS[g][view]}.jpg`; img.style.transform = `scale(${zoom})`;
+    const img = $('#stImg'); img.src = `assets/img/${VIEWS[g][view]}.jpg`; img.classList.toggle('soft', g === 'm'); img.style.transform = `scale(${zoom})`;
     $('#stViews').innerHTML = VIEWS[g].slice(1).map((v, i) => `<button class="${view === i + 1 ? 'on' : ''}" data-v="${i + 1}"><img src="assets/img/${v}.jpg" alt=""></button>`).join('');
   };
   const drawScore = () => {
