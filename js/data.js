@@ -31,8 +31,8 @@ window.svgOf = (item) => (SHAPES[item.type] || SHAPES.tshirt)(item.color);
 window.shade = shade;
 
 // tur -> 3D slot
-window.SLOT_OF = { tshirt:'top', shirt:'top', hoodie:'top', jacket:'outer', coat:'outer', pants:'pants', cargo:'pants', jeans:'pants', skirt:'pants', dress:'pants', sneakers:'shoes', boots:'shoes', heels:'shoes' };
-window.TYPE_CAT = { tshirt:'tops', hoodie:'tops', shirt:'shirts', jacket:'outer', coat:'outer', pants:'pants', cargo:'pants', jeans:'pants', skirt:'dress', dress:'dress', sneakers:'shoes', boots:'shoes', heels:'shoes', cap:'acc', bag:'acc', watch:'acc', glasses:'acc' };
+window.SLOT_OF = { blazer:'outer', sweater:'top', bag:'acc', tshirt:'top', shirt:'top', hoodie:'top', jacket:'outer', coat:'outer', pants:'pants', cargo:'pants', jeans:'pants', skirt:'pants', dress:'pants', sneakers:'shoes', boots:'shoes', heels:'shoes' };
+window.TYPE_CAT = { blazer:'outer', sweater:'tops', tshirt:'tops', hoodie:'tops', shirt:'shirts', jacket:'outer', coat:'outer', pants:'pants', cargo:'pants', jeans:'pants', skirt:'dress', dress:'dress', sneakers:'shoes', boots:'shoes', heels:'shoes', cap:'acc', bag:'acc', watch:'acc', glasses:'acc' };
 
 const N = (uz,en,ru) => ({uz,en,ru});
 window.DEMO_ITEMS = [
@@ -44,7 +44,19 @@ window.DEMO_ITEMS = [
  {id:6, type:'jeans', color:'#4f7bb5', photo:'assets/img/jeans-blue.jpg', name:N('Ko‘k jinsi','Blue jeans','Синие джинсы'), season:'all', style:'casual', wears:18},
  {id:7, type:'cargo', color:'#e8dcc4', photo:'assets/img/pants-beige.jpg', name:N('Bej shim','Beige trousers','Бежевые брюки'), season:'summer', style:'casual', wears:9},
  {id:8, type:'sneakers', color:'#f8f8f8', photo:'assets/img/sneakers-white.jpg', name:N('Oq krossovka','White sneakers','Белые кроссовки'), season:'all', style:'casual', wears:30, fav:true},
- {id:9, type:'cap', color:'#15151d', photo:'assets/img/cap-black.jpg', name:N('Qora kepka','Black cap','Чёрная кепка'), season:'summer', style:'street', wears:4}
+ {id:9, type:'cap', color:'#15151d', photo:'assets/img/cap-black.jpg', name:N('Qora kepka','Black cap','Чёрная кепка'), season:'summer', style:'street', wears:4},
+ {id:11, type:'blazer', g:'f', color:'#e8dcc4', photo:'assets/img/blazer-beige.jpg', name:N('Bej blazer','Beige blazer','Бежевый блейзер'), season:'spring', style:'formal', wears:14, fav:true},
+ {id:12, type:'blazer', color:'#15151d', photo:'assets/img/blazer-black.jpg', name:N('Qora blazer','Black blazer','Чёрный блейзер'), season:'all', style:'formal', wears:8},
+ {id:13, type:'shirt', color:'#f5f5f5', photo:'assets/img/shirt-white.jpg', name:N('Oq ko‘ylak','White shirt','Белая рубашка'), season:'all', style:'formal', wears:11},
+ {id:14, type:'shirt', color:'#6b93c4', photo:'assets/img/shirt-blue.jpg', name:N('Havorang ko‘ylak','Light blue shirt','Голубая рубашка'), season:'all', style:'casual', wears:7},
+ {id:15, type:'sweater', color:'#e8dcc4', photo:'assets/img/sweater-cream.jpg', name:N('Krem sviter','Cream sweater','Кремовый свитер'), season:'winter', style:'casual', wears:5},
+ {id:16, type:'sweater', g:'f', color:'#f472b6', photo:'assets/img/sweater-pink.jpg', name:N('Pushti sviter','Pink sweater','Розовый свитер'), season:'autumn', style:'casual', wears:3},
+ {id:17, type:'sweater', color:'#15151d', photo:'assets/img/sweater-stripe.jpg', name:N('Chiziqli sviter','Striped sweater','Свитер в полоску'), season:'autumn', style:'street', wears:6},
+ {id:18, type:'sweater', color:'#3b2a20', photo:'assets/img/sweater-brown.jpg', name:N('Jigarrang sviter','Brown sweater','Коричневый свитер'), season:'winter', style:'casual', wears:0},
+ {id:19, type:'tshirt', g:'f', color:'#f5f5f5', photo:'assets/img/tee-fitted.jpg', name:N('Oq futbolka (ayollar)','White tee (women)','Белая футболка (жен.)'), season:'all', style:'casual', wears:16},
+ {id:20, type:'pants', g:'f', color:'#e8dcc4', photo:'assets/img/trousers-beige.jpg', name:N('Bej keng shim','Beige wide trousers','Бежевые широкие брюки'), season:'all', style:'formal', wears:10},
+ {id:21, type:'sneakers', g:'f', color:'#f8f8f8', photo:'assets/img/sneakers-women.jpg', name:N('Oq kedalar','White trainers','Белые кеды'), season:'all', style:'casual', wears:12},
+ {id:22, type:'bag', g:'f', color:'#e8dcc4', photo:'assets/img/bag-cream.jpg', name:N('Krem sumka','Cream bag','Кремовая сумка'), season:'all', style:'formal', wears:9}
 ];
 window.COLORS = [
  {hex:'#f5f5f5',n:N('Oq','White','Белый')},{hex:'#15151d',n:N('Qora','Black','Чёрный')},{hex:'#e8dcc4',n:N('Bej','Beige','Бежевый')},

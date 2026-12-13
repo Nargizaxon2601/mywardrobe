@@ -6,15 +6,15 @@ const LS = {
   set(k, v) { localStorage.setItem('mw_' + k, JSON.stringify(v)); }
 };
 const store = {
-  items: LS.get('items2', null) || structuredClone(DEMO_ITEMS),
+  items: LS.get('items3', null) || structuredClone(DEMO_ITEMS),
   outfits: LS.get('outfits', []),
   looks: LS.get('looks', []),
   plan: LS.get('plan', {}),
   gender: LS.get('gender', 'male'),
   theme: LS.get('theme', 'dark'),
-  studio: LS.get('studio2', null),
+  studio: LS.get('studio3', null),
 };
-const save = (k) => LS.set(k === 'items' ? 'items2' : k, store[k]);
+const save = (k) => LS.set(k === 'items' ? 'items3' : k, store[k]);
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -61,7 +61,7 @@ function generateOutfits({ occ = 'daily', season = 'all', color = 'all', gender 
   const r = rng(seed * 9973 + occ.length * 31 + season.length);
   const styles = OCC_STYLE[occ] || OCC_STYLE.daily;
   const okSeason = (i) => season === 'all' || i.season === 'all' || i.season === season;
-  const pool = (slot) => store.items.filter(i => SLOT_OF[i.type] === slot && okSeason(i) && !(gender === 'male' && ['skirt', 'dress', 'heels'].includes(i.type)));
+  const pool = (slot) => store.items.filter(i => SLOT_OF[i.type] === slot && okSeason(i) && !(gender === 'male' && (i.g === 'f' || ['skirt', 'dress', 'heels'].includes(i.type))));
   const prefer = (list) => { const p = list.filter(i => styles.includes(i.style)); return p.length ? p : list; };
   const res = [], seen = new Set();
   for (let k = 0; k < count * 6 && res.length < count; k++) {
@@ -85,7 +85,7 @@ function generateOutfits({ occ = 'daily', season = 'all', color = 'all', gender 
 const outfitIds = (o) => ({ acc: o.acc?.id ?? null, top: o.top?.id ?? null, pants: o.pants?.id ?? null, shoes: o.shoes?.id ?? null, outer: o.outer?.id ?? null, score: o.score, occ: o.occ });
 const outfitFromIds = (o) => ({ acc: byId(o.acc), top: byId(o.top), pants: byId(o.pants), shoes: byId(o.shoes), outer: byId(o.outer), score: o.score, occ: o.occ });
 function outfitPieces(o) { return [o.outer, o.top, o.pants, o.shoes, o.acc].filter(Boolean); }
-function open3D(o) { store.studio = { ...outfitIds(o), view: 'look' }; LS.set('studio2', store.studio); location.hash = '#/studio'; }
+function open3D(o) { const st = store.studio || {}; const g = st.gender || 'f'; const ids = outfitIds(o); st.gender = g; st[g] = { outer: ids.outer, top: ids.top, pants: ids.pants, shoes: ids.shoes, acc: ids.acc }; store.studio = st; LS.set('studio3', st); location.hash = '#/studio'; }
 
 /* ---------- sahifalar ---------- */
 let cleanup = null;
@@ -356,82 +356,124 @@ pages.outfits = () => {
 };
 
 pages.studio = () => {
-  const st = store.studio || { top: 1, pants: 5, shoes: 8, outer: 2 };
-  const cur = { top: byId(st.top), pants: byId(st.pants), shoes: byId(st.shoes), outer: byId(st.outer) };
-  for (const s of ['pants', 'shoes', 'top']) if (!cur[s]) cur[s] = store.items.find(i => SLOT_OF[i.type] === s) || null;
-  const MODELS = ['avatar-hero', 'look1', 'look2', 'look3', 'tryon-result'];
-  let model = 0, view = st.view || 'model', zoom = 1;
-  const slots = ['outer', 'top', 'pants', 'shoes'];
-  const slotItems = (s) => store.items.filter(i => SLOT_OF[i.type] === s);
-  const quick = store.items.filter(i => SLOT_OF[i.type]);
+  const VIEWS = { f: ['female-model', 'fview1', 'fview2', 'fview3'], m: ['avatar-hero', 'look1', 'look2', 'look3'] };
+  const DEF = { f: { outer: 11, top: 19, pants: 20, shoes: 21, acc: 22 }, m: { outer: null, top: 3, pants: 5, shoes: 8, acc: null } };
+  const st = store.studio || {};
+  let g = st.gender || 'f', view = 0, zoom = 1, timer = null, tab = 'clothes', cat = 'top', bg = st.bg || 'purple';
+  const sel = { f: { ...DEF.f, ...(st.f || {}) }, m: { ...DEF.m, ...(st.m || {}) } };
+  const CATS = [
+    ['top', '👕', 'sc.top', i => SLOT_OF[i.type] === 'top' && i.type !== 'shirt'],
+    ['shirt', '👔', 'sc.shirt', i => i.type === 'shirt'],
+    ['pants', '👖', 'sc.pants', i => SLOT_OF[i.type] === 'pants'],
+    ['outer', '🧥', 'sc.outer', i => SLOT_OF[i.type] === 'outer'],
+    ['shoes', '👟', 'sc.shoes', i => SLOT_OF[i.type] === 'shoes'],
+    ['acc', '👜', 'sc.acc', i => TYPE_CAT[i.type] === 'acc']
+  ];
+  const slotOfItem = (i) => i.type === 'shirt' ? 'top' : (SLOT_OF[i.type] || 'acc');
+  const fits = (i) => !(g === 'm' && i.g === 'f');
   app.innerHTML = `
-  <div class="page-head"><div><h1>${t('3d.title')}</h1><p>${t('3d.sub')}</p></div></div>
-  <div class="studio">
-    <div class="studio-left glass" id="quick">${quick.map(i => `<button data-id="${i.id}" title="${esc(nm(i))}">${thumb(i)}</button>`).join('')}</div>
-    <div class="stage" id="stage">
-      <div class="stage-top">
-        <button data-view="model">👤 ${t('3d.photo')}</button>
-        <button data-view="look">❖ ${t('3d.lookView')}</button>
+  <div class="st3 bg-${bg}" id="st3">
+    <aside class="st-side">
+      <a class="st-back" href="#/"><span>←</span><b>3D Studio</b></a>
+      <nav class="st-menu">
+        <button data-m="look">👤 ${t('sm.model')}</button>
+        <button data-m="clothes">👕 ${t('sm.clothes')}</button>
+        <a href="#/outfits">❖ ${t('nav.outfits')}</a>
+        <button data-m="acc">👜 ${t('sm.acc')}</button>
+        <button data-m="look">⚙ ${t('sm.bg')}</button>
+      </nav>
+      <div class="glass score-card"><b>${t('sm.score')}</b><div id="scoreBox"></div></div>
+    </aside>
+    <section class="st-stage" id="stStage">
+      <div class="gender-pill"><button data-g="f">♀ ${t('3d.female')}</button><button data-g="m">♂ ${t('3d.male')}</button></div>
+      <div class="st-model"><img id="stImg" alt="model"></div>
+      <div class="st-rail glass">
+        <button data-a="spin" title="360°">⟳<small>360°</small></button>
+        <button data-a="zin">＋</button><button data-a="zout">−</button>
+        <button data-a="center">✥</button>
+        <button data-a="play">▶</button>
       </div>
-      <div class="stage-body" id="stageBody"></div>
-      <div class="platform"><i></i><i></i></div>
-      <div class="stage-bar">
-        <button data-a="prev" title="‹">‹</button>
-        <button data-a="zin" title="+">＋</button>
-        <button data-a="zout" title="−">−</button>
-        <button data-a="next" title="›">›</button>
-        <button data-a="full" title="⛶">⛶</button>
-        <button data-a="save">♡ ${t('3d.snap')}</button>
-      </div>
-    </div>
-    <div class="studio-right">
-      <div class="glass panel">
-        <div class="tabs" style="margin-bottom:10px"><button class="tab on">${t('3d.tabC')}</button></div>
-        <div id="panelC" style="display:flex;flex-direction:column;gap:8px"></div>
-      </div>
-      <div class="glass panel"><b>${t('3d.saved')}</b><div class="saved-looks" id="looks"></div></div>
-    </div>
+      <button class="st-arrow l" data-a="prev">‹</button><button class="st-arrow r" data-a="next">›</button>
+      <div class="st-views" id="stViews"></div>
+    </section>
+    <section class="st-right">
+      <div class="glass st-tabs"><button data-t="clothes">👕 ${t('sm.tabClothes')}</button><button data-t="acc">👜 ${t('sm.acc')}</button><button data-t="look">☰ ${t('sm.tabLook')}</button></div>
+      <div id="stPanel"></div>
+      <div class="glass st-combo"><b>${t('sm.selected')}</b><div class="combo-row" id="comboRow"></div></div>
+      <button class="btn btn-primary st-save" id="stSave">💾 ${t('sm.save')}</button>
+    </section>
   </div>`;
-  const persist = () => { store.studio = { top: cur.top?.id, pants: cur.pants?.id, shoes: cur.shoes?.id, outer: cur.outer?.id, view }; LS.set('studio2', store.studio); };
+  document.body.classList.add('studio-mode');
+  cleanup = () => { clearInterval(timer); document.body.classList.remove('studio-mode'); };
+  const persist = () => { store.studio = { gender: g, f: sel.f, m: sel.m, bg }; LS.set('studio3', store.studio); };
+  const cur = () => sel[g];
+  const curItems = () => ({ outer: byId(cur().outer), top: byId(cur().top), pants: byId(cur().pants), shoes: byId(cur().shoes), acc: byId(cur().acc) });
   const drawStage = () => {
-    $$('.stage-top [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
-    $('.platform').style.display = view === 'look' ? '' : 'none';
-    const body = $('#stageBody');
-    if (view === 'model') {
-      body.innerHTML = `<img class="stage-model" src="assets/img/${MODELS[model]}.jpg" style="transform:scale(${zoom})" alt="">`;
-    } else {
-      const up = [cur.outer, cur.top].filter(Boolean);
-      body.innerHTML = `<div class="flatlay" style="transform:scale(${zoom})">
-        <div class="fl-up">${up.map(p => `<img src="${p.photo || ''}" alt="${esc(nm(p))}">`).join('')}</div>
-        ${cur.pants ? `<img class="fl-pants" src="${cur.pants.photo || ''}" alt="">` : ''}
-        ${cur.shoes ? `<img class="fl-shoes" src="${cur.shoes.photo || ''}" alt="">` : ''}
-      </div>`;
-    }
+    $$('.gender-pill [data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === g));
+    const img = $('#stImg'); img.src = `assets/img/${VIEWS[g][view]}.jpg`; img.style.transform = `scale(${zoom})`;
+    $('#stViews').innerHTML = VIEWS[g].slice(1).map((v, i) => `<button class="${view === i + 1 ? 'on' : ''}" data-v="${i + 1}"><img src="assets/img/${v}.jpg" alt=""></button>`).join('');
+  };
+  const drawScore = () => {
+    const o = curItems(); const sc = scoreOutfit(o, 'daily');
+    const R = 30, C = 2 * Math.PI * R;
+    $('#scoreBox').innerHTML = `<div class="score-ring"><svg viewBox="0 0 80 80"><defs><linearGradient id="sg"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><circle cx="40" cy="40" r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8"/><circle cx="40" cy="40" r="${R}" fill="none" stroke="url(#sg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C * sc / 100} ${C}" transform="rotate(-90 40 40)"/></svg><span>${sc}%</span></div>
+      <ul class="score-list">${['sm.c1', 'sm.c2', 'sm.c3', 'sm.c4'].map(k => `<li>${t(k)}</li>`).join('')}</ul>`;
   };
   const drawPanel = () => {
-    $('#panelC').innerHTML = slots.map(s => {
-      const it = cur[s];
-      return `<div class="slot"><div class="thumb">${it ? thumb(it) : '—'}</div><div class="slot-txt"><b>${t('3d.' + s)}</b><small>${it ? esc(nm(it)) : t('3d.none')}</small></div>
-        <select class="sel" data-slot="${s}">${s === 'outer' ? `<option value="">${t('3d.none')}</option>` : ''}${slotItems(s).map(i => `<option value="${i.id}" ${it?.id === i.id ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</select></div>`;
-    }).join('');
+    $$('.st-tabs [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    $$('.st-menu [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === tab));
+    const p = $('#stPanel');
+    if (tab === 'look') {
+      p.innerHTML = `<div class="glass panel"><b>${t('sm.gender')}</b><div class="tabs" style="margin:10px 0 16px"><button class="tab ${g === 'f' ? 'on' : ''}" data-g="f">♀ ${t('3d.female')}</button><button class="tab ${g === 'm' ? 'on' : ''}" data-g="m">♂ ${t('3d.male')}</button></div>
+        <b>${t('sm.bgTitle')}</b><div class="bg-opts">${['purple', 'night', 'light'].map(b => `<button class="bg-opt bg-${b} ${bg === b ? 'on' : ''}" data-bg="${b}"></button>`).join('')}</div></div>`;
+      return;
+    }
+    const cats = tab === 'acc' ? CATS.filter(c => c[0] === 'acc') : CATS.filter(c => c[0] !== 'acc');
+    if (!cats.find(c => c[0] === cat)) cat = cats[0][0];
+    const fn = cats.find(c => c[0] === cat)[3];
+    const items = store.items.filter(i => fn(i) && fits(i));
+    const chosen = Object.values(cur());
+    p.innerHTML = `${cats.length > 1 ? `<div class="cat-chips">${cats.map(([k, ic, lab]) => `<button class="${k === cat ? 'on' : ''}" data-c="${k}"><span>${ic}</span>${t(lab)}</button>`).join('')}</div>` : ''}
+      <div class="st-grid">${items.map(i => `<button class="${chosen.includes(i.id) ? 'on' : ''}" data-id="${i.id}" title="${esc(nm(i))}">${thumb(i)}${chosen.includes(i.id) ? '<em>✓</em>' : ''}</button>`).join('') || `<p class="muted">${t('w.empty')}</p>`}</div>`;
   };
-  const drawLooks = () => {
-    $('#looks').innerHTML = store.outfits.slice(-6).reverse().map(o => { const f = outfitFromIds(o); return `<div class="saved-mini">${[f.outer || f.top, f.pants].filter(Boolean).map(p => thumb(p)).join('')}</div>`; }).join('') || '<small class="muted">—</small>';
+  const drawCombo = () => {
+    const o = curItems();
+    $('#comboRow').innerHTML = ['outer', 'top', 'pants', 'shoes', 'acc'].map(s => o[s] ? `<button data-slot="${s}" title="${esc(nm(o[s]))}">${thumb(o[s])}</button>` : `<span class="empty" data-slot="${s}">＋</span>`).join('');
   };
-  drawStage(); drawPanel(); drawLooks();
-  const changed = () => { view = 'look'; drawStage(); drawPanel(); persist(); };
-  $('#panelC').onchange = (e) => { const s = e.target.dataset.slot; if (!s) return; cur[s] = byId(+e.target.value) || null; changed(); };
-  $('#quick').onclick = (e) => { const b = e.target.closest('[data-id]'); if (!b) return; const it = byId(+b.dataset.id); cur[SLOT_OF[it.type]] = it; changed(); };
-  $('.stage-top').onclick = (e) => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; zoom = 1; drawStage(); persist(); };
-  $('.stage-bar').onclick = (e) => {
-    const a = e.target.closest('button')?.dataset.a; if (!a) return;
-    if (a === 'prev' || a === 'next') { view = 'model'; model = (model + (a === 'next' ? 1 : MODELS.length - 1)) % MODELS.length; }
-    if (a === 'zin') zoom = Math.min(1.8, zoom + 0.2);
-    if (a === 'zout') zoom = Math.max(0.6, zoom - 0.2);
-    if (a === 'full') { const s = $('#stage'); document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen?.(); }
-    if (a === 'save') { store.outfits.push({ ...outfitIds({ ...cur, score: scoreOutfit(cur, 'daily'), occ: 'daily' }), fav: true }); save('outfits'); drawLooks(); toast(t('3d.snapped')); }
-    drawStage();
+  const all = () => { drawStage(); drawScore(); drawPanel(); drawCombo(); };
+  all();
+  const setView = (v) => { view = (v + VIEWS[g].length) % VIEWS[g].length; drawStage(); };
+  const setG = (x) => { g = x; view = 0; zoom = 1; persist(); all(); };
+  const refresh = () => { persist(); drawPanel(); drawCombo(); drawScore(); };
+  $('#st3').onclick = (e) => {
+    const b = e.target.closest('button,a,.empty'); if (!b) return;
+    const d = b.dataset;
+    if (d.g) setG(d.g);
+    else if (d.t) { tab = d.t; drawPanel(); }
+    else if (d.m) { tab = d.m; drawPanel(); }
+    else if (d.c) { cat = d.c; drawPanel(); }
+    else if (d.v) setView(+d.v);
+    else if (d.bg) { bg = d.bg; $('#st3').className = 'st3 bg-' + bg; persist(); drawPanel(); }
+    else if (d.id) {
+      const it = byId(+d.id); const s = slotOfItem(it);
+      cur()[s] = cur()[s] === it.id && (s === 'outer' || s === 'acc') ? null : it.id;
+      refresh();
+    } else if (d.slot) {
+      tab = d.slot === 'acc' ? 'acc' : 'clothes'; cat = d.slot; drawPanel();
+    } else if (d.a) {
+      const a = d.a;
+      if (a === 'prev') setView(view - 1);
+      if (a === 'next' || a === 'spin') setView(view + 1);
+      if (a === 'zin') { zoom = Math.min(1.8, zoom + 0.2); drawStage(); }
+      if (a === 'zout') { zoom = Math.max(0.7, zoom - 0.2); drawStage(); }
+      if (a === 'center') { zoom = 1; view = 0; drawStage(); }
+      if (a === 'play') {
+        if (timer) { clearInterval(timer); timer = null; b.textContent = '▶'; }
+        else { timer = setInterval(() => setView(view + 1), 1200); b.textContent = '❚❚'; }
+      }
+    }
   };
+  $('#stSave').onclick = () => { const o = curItems(); store.outfits.push({ ...outfitIds({ ...o, score: scoreOutfit(o, 'daily'), occ: 'daily' }), fav: true }); save('outfits'); toast(t('o.saved')); };
 };
 
 pages.tryon = () => {
@@ -477,7 +519,7 @@ pages.settings = () => {
   </div>`;
   $$('[data-lang]', app).forEach(b => b.onclick = () => { window.LANG = b.dataset.lang; localStorage.setItem('mw_lang', LANG); applyStatic(); route(); });
   $$('[data-theme]', app).forEach(b => b.onclick = () => { store.theme = b.dataset.theme; save('theme'); document.body.classList.toggle('light', store.theme === 'light'); route(); });
-  $('#resetBtn').onclick = () => { ['items2', 'outfits', 'plan', 'studio2'].forEach(k => localStorage.removeItem('mw_' + k)); store.items = structuredClone(DEMO_ITEMS); store.outfits = []; store.plan = {}; store.studio = null; toast(t('set.resetDone')); route(); };
+  $('#resetBtn').onclick = () => { ['items3', 'outfits', 'plan', 'studio3'].forEach(k => localStorage.removeItem('mw_' + k)); store.items = structuredClone(DEMO_ITEMS); store.outfits = []; store.plan = {}; store.studio = null; toast(t('set.resetDone')); route(); };
 };
 
 pages.calendar = () => {

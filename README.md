@@ -14,7 +14,7 @@ MyWardrobe — kiyimlarni raqamli garderobda saqlash, sun’iy intellekt yordami
 | Mening garderobim | Kategoriyalar, qidiruv, sevimlilar, kiyim qo‘shish (surat yuklansa AI rangni aniqlaydi) |
 | AI Stilist | Chat: bugungi obraz, universitet, mavsum, uchrashuv, rang maslahatlari |
 | Kombinatsiyalar | Vaziyat / mavsum / rang bo‘yicha AI kombinatsiyalar, moslik foizi, saqlash |
-| 3D Studio | Realistik model ko‘rinishi, kiyimlarni tanlab obraz yig‘ish, kattalashtirish, obrazni saqlash |
+| 3D Studio | Ayol va erkak model, old/yon/orqa ko‘rinishlar, kiyim va aksessuar tanlash, obraz bahosi, fon, kombinatsiyani saqlash |
 | Virtual Try-On | Asl surat → kiyib ko‘rish natijasi (demo), o‘z suratingizni yuklash |
 | Sozlamalar | Til, mavzu, demo ma’lumotlarni tiklash |
 | Kiyim taqvimi | Haftalik / oylik reja, ob-havo, obrazni almashtirish |
@@ -25,7 +25,7 @@ Til: **O‘zbek / English / Русский**. Qorong‘i va yorug‘ mavzu.
 
 ## Texnologiyalar
 - HTML, CSS, JavaScript (ES modules), build kerak emas
-- Kiyim va model tasvirlari loyiha dizayn maketidan olingan (`assets/img/`)
+- Kiyim va model tasvirlari loyiha dizayn maketlaridan olingan va [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) bilan 4x tiniqlashtirilgan (`assets/img/`)
 - Ma’lumotlar brauzerning `localStorage`ida saqlanadi
 
 ## Ishga tushirish
