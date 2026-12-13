@@ -1,5 +1,4 @@
 // MyWardrobe — asosiy ilova (hash router, sahifalar)
-import { createAvatarScene } from './avatar3d.js';
 
 /* ---------- holat ---------- */
 const LS = {
@@ -7,15 +6,15 @@ const LS = {
   set(k, v) { localStorage.setItem('mw_' + k, JSON.stringify(v)); }
 };
 const store = {
-  items: LS.get('items', null) || structuredClone(DEMO_ITEMS),
+  items: LS.get('items2', null) || structuredClone(DEMO_ITEMS),
   outfits: LS.get('outfits', []),
   looks: LS.get('looks', []),
   plan: LS.get('plan', {}),
   gender: LS.get('gender', 'male'),
   theme: LS.get('theme', 'dark'),
-  studio: LS.get('studio', null),
+  studio: LS.get('studio2', null),
 };
-const save = (k) => LS.set(k, store[k]);
+const save = (k) => LS.set(k === 'items' ? 'items2' : k, store[k]);
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -86,51 +85,94 @@ function generateOutfits({ occ = 'daily', season = 'all', color = 'all', gender 
 const outfitIds = (o) => ({ acc: o.acc?.id ?? null, top: o.top?.id ?? null, pants: o.pants?.id ?? null, shoes: o.shoes?.id ?? null, outer: o.outer?.id ?? null, score: o.score, occ: o.occ });
 const outfitFromIds = (o) => ({ acc: byId(o.acc), top: byId(o.top), pants: byId(o.pants), shoes: byId(o.shoes), outer: byId(o.outer), score: o.score, occ: o.occ });
 function outfitPieces(o) { return [o.outer, o.top, o.pants, o.shoes, o.acc].filter(Boolean); }
-function open3D(o) { store.studio = { gender: store.gender, ...outfitIds(o) }; save('studio'); location.hash = '#/studio'; }
+function open3D(o) { store.studio = { ...outfitIds(o), view: 'look' }; LS.set('studio2', store.studio); location.hash = '#/studio'; }
 
 /* ---------- sahifalar ---------- */
 let cleanup = null;
 const pages = {};
 
-pages.home = () => {
-  const wardrobe4 = [1, 2, 7, 8].map(byId).filter(Boolean);
+pages.home = (q, params) => {
+  const w4 = [1, 2, 7, 8].map(byId).filter(Boolean);
+  const looks = ['look1', 'look2', 'look3'];
+  const whyTabs = [
+    { k: 1, ic: '⬡', img: 'assets/img/avatar-hero.jpg', r: 'studio' },
+    { k: 2, ic: '✦', img: 'assets/img/robot.jpg', r: 'stylist' },
+    { k: 3, ic: '🛒', img: 'assets/img/jacket-bomber.jpg', r: 'shopping' },
+    { k: 4, ic: '📊', img: 'assets/img/look2.jpg', r: 'stats' },
+  ];
   app.innerHTML = `
-  <section class="hero">
-    <div>
-      <span class="hero-tag">✨ ${t('home.tag')}</span>
+  <section class="lp-hero">
+    <div class="lp-left">
+      <span class="hero-tag"><span class="spark">✦</span> ${t('home.tag')}</span>
       <h1>${t('home.h1a')}<span class="grad-text">${t('home.h1b')}</span></h1>
       <p>${t('home.sub')}</p>
       <div class="cta">
-        <a class="btn btn-primary" href="#/wardrobe">${t('home.start')} →</a>
-        <a class="btn btn-ghost" href="#/studio">⬡ ${t('home.studio')}</a>
+        <a class="btn btn-primary btn-xl" href="#/wardrobe">${t('home.start')} <span>→</span></a>
+        <a class="btn btn-outline btn-xl" href="#/studio"><span class="play">▶</span> ${t('home.video')}</a>
       </div>
-      <div class="beta-note"><span class="beta-pill">${t('beta')}</span><span>${t('home.betaNote')}</span></div>
+      <div class="beta-row">
+        <div class="faces">${looks.map(l => `<img src="assets/img/${l}.jpg" alt="">`).join('')}<img src="assets/img/tryon-orig.jpg" alt=""></div>
+        <div class="laurel">❦</div>
+        <div><b>${t('home.betaBig')}</b><small>${t('home.betaSmall')}</small></div>
+        <div class="laurel r">❦</div>
+      </div>
     </div>
-    <div class="hero-visual" id="heroStage">
-      <div class="hero-float f1"><b>${t('home.myWardrobe')}</b>
-        <div class="mini-grid">${wardrobe4.map(i => `<div>${svgOf(i)}</div>`).join('')}</div></div>
-      <a class="hero-float f2" href="#/studio"><b>⬡ 3D Studio</b><br><small class="muted">${t('f.2s')}</small></a>
-      <span class="badge360">⟲ 360°</span>
+    <div class="lp-scene">
+      <div class="tool-rail">
+        ${[['👔', 'outer', 1], ['👕', 'tops'], ['👖', 'pants'], ['👟', 'shoes'], ['👓', 'acc'], ['⌚', 'acc']].map(([ic, c, on]) => `<a href="#/wardrobe" class="${on ? 'on' : ''}" title="${t('cat.' + c)}">${ic}</a>`).join('')}
+      </div>
+      <div class="glass wardrobe-card">
+        <b>${t('home.myWardrobe')}</b>
+        <div class="w-grid">${w4.map(i => `<a href="#/wardrobe"><img src="${i.photo}" alt="${esc(nm(i))}"></a>`).join('')}</div>
+        <a class="add-tile" href="#/wardrobe"><span>＋</span>${t('home.addItem')}</a>
+      </div>
+      <div class="model-wrap"><img class="model" src="assets/img/avatar-hero.jpg" alt="MyWardrobe model"></div>
+      <div class="glass combos-card">
+        <b><span class="spark">✦</span> ${t('home.combos')}</b>
+        <div class="c-row"><button class="nav-arrow" id="cPrev">‹</button>
+          <div class="c-looks" id="cLooks">${looks.map((l, i) => `<img src="assets/img/${l}.jpg" class="${i === 0 ? 'on' : ''}" alt="">`).join('')}</div>
+          <button class="nav-arrow" id="cNext">›</button></div>
+      </div>
+      <a class="glass v3d-card" href="#/studio"><span class="cube">⬡</span><span><b>${t('home.v3d')}</b><small>${t('home.v3ds')}</small></span><span class="chev">›</span></a>
     </div>
   </section>
-  <section class="features card">
-    ${[['👕', 1], ['⬡', 2], ['✦', 3], ['☁', 4], ['▦', 5]].map(([ic, n]) => `<div class="feature"><span class="ic">${ic}</span><div><b>${t('f.' + n)}</b><small>${t('f.' + n + 's')}</small></div></div>`).join('')}
+  <section class="lp-strip glass" id="features">
+    ${[['⌂', 1], ['⬡', 2], ['✦', 3], ['☁', 4], ['▦', 5]].map(([ic, n]) => `<div class="feature"><span class="ic">${ic}</span><div><b>${t('f.' + n)}</b><small>${t('f.' + n + 's')}</small></div></div>`).join('')}
   </section>
-  <h2 class="section-title">${t('why.title')} <span class="grad-text">MyWardrobe?</span></h2>
-  <section class="why">
-    ${[['⬡', 1, 'studio'], ['✦', 2, 'stylist'], ['🛍', 3, 'shopping'], ['📊', 4, 'stats']].map(([ic, n, r]) => `<a class="card" href="#/${r}"><span class="ic">${ic}</span><h3>${t('why.' + n)}</h3><p>${t('why.' + n + 's')}</p></a>`).join('')}
-  </section>
-  <h2 class="section-title">${t('how.title')}</h2>
-  <section class="steps">${[1, 2, 3, 4].map(n => `<div class="card"><b>${t('how.' + n)}</b><p>${t('how.' + n + 's')}</p></div>`).join('')}</section>
-  <div class="slogan grad-text">${t('slogan')}</div>`;
-  const o = generateOutfits({ occ: 'daily', count: 1, seed: 3 })[0];
-  const sc = createAvatarScene($('#heroStage'), { gender: store.gender, outfit: { top: byId(1), pants: byId(5), shoes: byId(8), outer: byId(3) } || o, noZoom: true });
-  cleanup = () => sc.dispose();
+  <section class="lp-light">
+    <div class="lp-light-head">
+      <h2>${t('why.title')} <span class="grad-text">MyWardrobe?</span></h2>
+      <div class="pill-tabs" id="whyTabs">${whyTabs.map((w, i) => `<button class="${i === 0 ? 'on' : ''}" data-i="${i}">${w.ic} ${t('why.t' + w.k)}</button>`).join('')}</div>
+    </div>
+    <div class="why-show" id="whyShow"></div>
+    <h2 id="how">${t('how.title')}</h2>
+    <div class="steps">${[1, 2, 3, 4].map(n => `<div class="lcard"><b>${t('how.' + n)}</b><p>${t('how.' + n + 's')}</p></div>`).join('')}</div>
+    <h2 id="pricing">${t('pr.title')}</h2>
+    <div class="pricing">
+      <div class="lcard price on"><span class="beta-pill">${t('beta')}</span><h3>${t('pr.free')}</h3><div class="amount">0 so‘m<small>${t('pr.month')}</small></div><p>${t('pr.freeS')}</p>
+        <ul>${[1, 2, 3, 4].map(n => `<li>${t('pr.f' + n)}</li>`).join('')}</ul><a class="btn btn-primary" href="#/wardrobe">${t('home.start')} →</a></div>
+      <div class="lcard price"><span class="beta-pill soon">${t('pr.soon')}</span><h3>${t('pr.pro')}</h3><div class="amount">—</div><p>${t('pr.proS')}</p>
+        <ul>${[1, 2, 3].map(n => `<li>${t('pr.p' + n)}</li>`).join('')}</ul></div>
+    </div>
+    <div class="slogan">${t('slogan')}</div>
+  </section>`;
+  const showWhy = (i) => {
+    const w = whyTabs[i];
+    $('#whyShow').innerHTML = `<div class="why-img"><img src="${w.img}" alt=""></div><div><span class="ic-big">${w.ic}</span><h3>${t('why.' + w.k)}</h3><p>${t('why.' + w.k + 's')}</p><a class="btn btn-primary" href="#/${w.r}">${t('why.open')} →</a></div>`;
+    $$('#whyTabs button').forEach((b, j) => b.classList.toggle('on', j === i));
+  };
+  showWhy(0);
+  $('#whyTabs').onclick = (e) => { const b = e.target.closest('button'); if (b) showWhy(+b.dataset.i); };
+  let ci = 0; const imgs = $$('#cLooks img');
+  const setC = (k) => { ci = (k + imgs.length) % imgs.length; imgs.forEach((im, j) => im.classList.toggle('on', j === ci)); $('.model').src = ci === 0 ? 'assets/img/avatar-hero.jpg' : imgs[ci].src; };
+  $('#cPrev').onclick = () => setC(ci - 1); $('#cNext').onclick = () => setC(ci + 1);
+  imgs.forEach((im, j) => im.onclick = () => setC(j));
+  if (params?.s) setTimeout(() => document.getElementById(params.s)?.scrollIntoView({ behavior: 'smooth' }), 50);
 };
 
 pages.wardrobe = (q = '') => {
   let cat = 'all', query = q;
-  const cats = ['all', 'tops', 'shirts', 'pants', 'outer', 'shoes', 'dress', 'acc'];
+  const cats = ['all', ...['tops', 'shirts', 'pants', 'outer', 'shoes', 'dress', 'acc'].filter(c => store.items.some(i => TYPE_CAT[i.type] === c))];
   app.innerHTML = `
   <div class="page-head">
     <div><h1>${t('w.title')}</h1><p id="wTotal"></p></div>
@@ -228,7 +270,7 @@ pages.stylist = () => {
   app.innerHTML = `
   <div class="page-head"><div><h1><span class="spark">✦</span> ${t('ai.title')}</h1><p>${t('ai.sub')}</p></div></div>
   <div class="chat-wrap">
-    <div class="card bot"><div><div class="face">🤖</div><h3 style="margin-top:12px">${t('ai.botName')}</h3><p class="muted" style="font-size:13px;margin-top:4px">${t('ai.botSub')}</p></div></div>
+    <div class="card bot"><div><img class="robot" src="assets/img/robot.jpg" alt="AI"><h3 style="margin-top:12px">${t('ai.botName')}</h3><p class="muted" style="font-size:13px;margin-top:4px">${t('ai.botSub')}</p></div></div>
     <div class="card chat">
       <div class="msgs" id="msgs"></div>
       <div class="chips" id="chips">${[1, 2, 3, 4, 5].map(n => `<button class="chip" data-q="${n}">${t('ai.q' + n)}</button>`).join('')}</div>
@@ -238,7 +280,7 @@ pages.stylist = () => {
   const msgs = $('#msgs');
   let seed = 1;
   const add = (who, html) => { const d = document.createElement('div'); d.className = 'msg ' + who; d.innerHTML = html; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; };
-  const outfitHtml = (o) => `<div class="mini-outfit">${outfitPieces(o).map(p => `<div title="${esc(nm(p))}">${svgOf(p)}</div>`).join('')}</div>
+  const outfitHtml = (o) => `<div class="mini-outfit">${outfitPieces(o).map(p => `<div title="${esc(nm(p))}">${thumb(p)}</div>`).join('')}</div>
      <div style="margin-top:8px;font-size:13px">${outfitPieces(o).map(p => esc(nm(p))).join(' + ')} · <b>${t('o.match', { n: o.score })}</b></div>
      <button class="btn btn-sm btn-ghost" style="margin-top:8px" data-o='${JSON.stringify(outfitIds(o))}'>⬡ ${t('ai.open3d')}</button>`;
   msgs.onclick = (e) => { const b = e.target.closest('[data-o]'); if (b) open3D(outfitFromIds(JSON.parse(b.dataset.o))); };
@@ -314,142 +356,128 @@ pages.outfits = () => {
 };
 
 pages.studio = () => {
-  const st = store.studio || { gender: store.gender, top: 1, pants: 5, shoes: 8, outer: 3 };
-  const cur = { gender: st.gender || store.gender, top: byId(st.top), pants: byId(st.pants), shoes: byId(st.shoes), outer: byId(st.outer), skin: st.skin || '#e0b48f', hair: st.hair || '#2a1b14' };
-  if (!cur.pants) cur.pants = store.items.find(i => SLOT_OF[i.type] === 'pants');
-  if (!cur.shoes) cur.shoes = store.items.find(i => SLOT_OF[i.type] === 'shoes');
+  const st = store.studio || { top: 1, pants: 5, shoes: 8, outer: 2 };
+  const cur = { top: byId(st.top), pants: byId(st.pants), shoes: byId(st.shoes), outer: byId(st.outer) };
+  for (const s of ['pants', 'shoes', 'top']) if (!cur[s]) cur[s] = store.items.find(i => SLOT_OF[i.type] === s) || null;
+  const MODELS = ['avatar-hero', 'look1', 'look2', 'look3', 'tryon-result'];
+  let model = 0, view = st.view || 'model', zoom = 1;
   const slots = ['outer', 'top', 'pants', 'shoes'];
-  const slotItems = (s) => store.items.filter(i => SLOT_OF[i.type] === s && !(cur.gender === 'male' && ['skirt', 'dress', 'heels'].includes(i.type)));
-  const quick = store.items.filter(i => SLOT_OF[i.type]).slice(0, 10);
+  const slotItems = (s) => store.items.filter(i => SLOT_OF[i.type] === s);
+  const quick = store.items.filter(i => SLOT_OF[i.type]);
   app.innerHTML = `
   <div class="page-head"><div><h1>${t('3d.title')}</h1><p>${t('3d.sub')}</p></div></div>
   <div class="studio">
-    <div class="studio-left" id="quick">${quick.map(i => `<button data-id="${i.id}" title="${esc(nm(i))}">${thumb(i)}</button>`).join('')}</div>
+    <div class="studio-left glass" id="quick">${quick.map(i => `<button data-id="${i.id}" title="${esc(nm(i))}">${thumb(i)}</button>`).join('')}</div>
     <div class="stage" id="stage">
-      <div class="loader">${t('3d.loading')}</div>
       <div class="stage-top">
-        <button data-g="male" class="${cur.gender === 'male' ? 'on' : ''}">♂ ${t('3d.male')}</button>
-        <button data-g="female" class="${cur.gender === 'female' ? 'on' : ''}">♀ ${t('3d.female')}</button>
+        <button data-view="model">👤 ${t('3d.photo')}</button>
+        <button data-view="look">❖ ${t('3d.lookView')}</button>
       </div>
+      <div class="stage-body" id="stageBody"></div>
+      <div class="platform"><i></i><i></i></div>
       <div class="stage-bar">
-        <button data-v="front">${t('3d.front')}</button><button data-v="side">${t('3d.side')}</button><button data-v="back">${t('3d.back')}</button>
-        <button data-a="rotate" class="on">⟲ 360°</button><button data-a="walk">▶ ${t('3d.walk')}</button>
-        <button data-a="reset" title="${t('3d.reset')}">⤢</button><button data-a="snap">📸 ${t('3d.snap')}</button>
+        <button data-a="prev" title="‹">‹</button>
+        <button data-a="zin" title="+">＋</button>
+        <button data-a="zout" title="−">−</button>
+        <button data-a="next" title="›">›</button>
+        <button data-a="full" title="⛶">⛶</button>
+        <button data-a="save">♡ ${t('3d.snap')}</button>
       </div>
     </div>
     <div class="studio-right">
-      <div class="tabs"><button class="tab on" data-p="c">${t('3d.tabC')}</button><button class="tab" data-p="s">${t('3d.tabSet')}</button></div>
-      <div id="panelC" style="display:flex;flex-direction:column;gap:10px"></div>
-      <div id="panelS" style="display:none" class="card">
-        <b>${t('3d.skin')}</b><div class="swatches" id="skins" style="margin:10px 0 16px">${['#f1cfb0', '#e0b48f', '#c68d63', '#8d5a3b', '#5a3825'].map(c => `<button class="swatch ${c === cur.skin ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
-        <b>${t('3d.hair')}</b><div class="swatches" id="hairs" style="margin-top:10px">${['#2a1b14', '#0f0f12', '#6b4226', '#c9a165', '#8b2f2f'].map(c => `<button class="swatch ${c === cur.hair ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+      <div class="glass panel">
+        <div class="tabs" style="margin-bottom:10px"><button class="tab on">${t('3d.tabC')}</button></div>
+        <div id="panelC" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
-      <div class="card"><b>${t('3d.saved')}</b><div class="saved-looks" id="looks" style="margin-top:10px"></div></div>
+      <div class="glass panel"><b>${t('3d.saved')}</b><div class="saved-looks" id="looks"></div></div>
     </div>
   </div>`;
-  const outfit = () => ({ top: cur.top, pants: cur.pants, shoes: cur.shoes, outer: cur.outer });
-  const persist = () => { store.studio = { gender: cur.gender, top: cur.top?.id, pants: cur.pants?.id, shoes: cur.shoes?.id, outer: cur.outer?.id, skin: cur.skin, hair: cur.hair }; save('studio'); };
-  const sc = createAvatarScene($('#stage'), { gender: cur.gender, outfit: outfit(), skin: cur.skin, hair: cur.hair });
-  $('.loader').remove();
-  cleanup = () => sc.dispose();
-
+  const persist = () => { store.studio = { top: cur.top?.id, pants: cur.pants?.id, shoes: cur.shoes?.id, outer: cur.outer?.id, view }; LS.set('studio2', store.studio); };
+  const drawStage = () => {
+    $$('.stage-top [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    $('.platform').style.display = view === 'look' ? '' : 'none';
+    const body = $('#stageBody');
+    if (view === 'model') {
+      body.innerHTML = `<img class="stage-model" src="assets/img/${MODELS[model]}.jpg" style="transform:scale(${zoom})" alt="">`;
+    } else {
+      const up = [cur.outer, cur.top].filter(Boolean);
+      body.innerHTML = `<div class="flatlay" style="transform:scale(${zoom})">
+        <div class="fl-up">${up.map(p => `<img src="${p.photo || ''}" alt="${esc(nm(p))}">`).join('')}</div>
+        ${cur.pants ? `<img class="fl-pants" src="${cur.pants.photo || ''}" alt="">` : ''}
+        ${cur.shoes ? `<img class="fl-shoes" src="${cur.shoes.photo || ''}" alt="">` : ''}
+      </div>`;
+    }
+  };
   const drawPanel = () => {
     $('#panelC').innerHTML = slots.map(s => {
       const it = cur[s];
-      return `<div class="slot"><div class="thumb">${it ? thumb(it) : '—'}</div><div><b>${t('3d.' + s)}</b><small>${it ? esc(nm(it)) : t('3d.none')}</small></div>
-        <select class="sel" data-slot="${s}">${s === 'outer' || s === 'top' ? `<option value="">${t('3d.none')}</option>` : ''}${slotItems(s).map(i => `<option value="${i.id}" ${it?.id === i.id ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</select></div>
-        ${it ? `<div class="swatches" style="margin:-2px 0 4px 8px">${COLORS.slice(0, 8).map(c => `<button class="swatch" data-recolor="${s}" data-c="${c.hex}" title="${t('3d.colorFor')}: ${c.n[LANG]}" style="width:20px;height:20px;background:${c.hex}"></button>`).join('')}</div>` : ''}`;
+      return `<div class="slot"><div class="thumb">${it ? thumb(it) : '—'}</div><div class="slot-txt"><b>${t('3d.' + s)}</b><small>${it ? esc(nm(it)) : t('3d.none')}</small></div>
+        <select class="sel" data-slot="${s}">${s === 'outer' ? `<option value="">${t('3d.none')}</option>` : ''}${slotItems(s).map(i => `<option value="${i.id}" ${it?.id === i.id ? 'selected' : ''}>${esc(nm(i))}</option>`).join('')}</select></div>`;
     }).join('');
   };
-  const drawLooks = () => { $('#looks').innerHTML = store.looks.map((l, i) => `<img src="${l}" data-i="${i}" alt="look">`).join('') || '<small class="muted">—</small>'; };
-  drawPanel(); drawLooks();
-  const apply = () => { sc.setOutfit(outfit()); drawPanel(); persist(); };
-
-  $('#panelC').onchange = (e) => { const s = e.target.dataset.slot; if (!s) return; cur[s] = byId(+e.target.value) || null; if (s === 'pants' && cur.pants?.type === 'dress') cur.top = null; apply(); };
-  $('#panelC').onclick = (e) => {
-    const b = e.target.closest('[data-recolor]'); if (!b) return;
-    const s = b.dataset.recolor; cur[s] = { ...cur[s], color: b.dataset.c }; sc.setOutfit(outfit()); // faqat ko'rinishda sinab ko'rish
+  const drawLooks = () => {
+    $('#looks').innerHTML = store.outfits.slice(-6).reverse().map(o => { const f = outfitFromIds(o); return `<div class="saved-mini">${[f.outer || f.top, f.pants].filter(Boolean).map(p => thumb(p)).join('')}</div>`; }).join('') || '<small class="muted">—</small>';
   };
-  $('#quick').onclick = (e) => {
-    const b = e.target.closest('[data-id]'); if (!b) return; const it = byId(+b.dataset.id); const s = SLOT_OF[it.type];
-    if (cur.gender === 'male' && ['skirt', 'dress', 'heels'].includes(it.type)) { cur.gender = 'female'; sc.setGender('female'); $$('[data-g]').forEach(x => x.classList.toggle('on', x.dataset.g === 'female')); }
-    cur[s] = it; if (it.type === 'dress') cur.top = null; apply();
-  };
-  $('.stage-top').onclick = (e) => {
-    const b = e.target.closest('[data-g]'); if (!b) return; cur.gender = b.dataset.g; store.gender = cur.gender; save('gender');
-    $$('[data-g]').forEach(x => x.classList.toggle('on', x === b));
-    if (cur.gender === 'male') {
-      if (['skirt', 'dress'].includes(cur.pants?.type)) { cur.pants = byId(5) || slotItems('pants')[0]; if (!cur.top) cur.top = byId(1); }
-      if (cur.shoes?.type === 'heels') cur.shoes = byId(8) || slotItems('shoes')[0];
-    }
-    sc.setGender(cur.gender); apply();
-  };
+  drawStage(); drawPanel(); drawLooks();
+  const changed = () => { view = 'look'; drawStage(); drawPanel(); persist(); };
+  $('#panelC').onchange = (e) => { const s = e.target.dataset.slot; if (!s) return; cur[s] = byId(+e.target.value) || null; changed(); };
+  $('#quick').onclick = (e) => { const b = e.target.closest('[data-id]'); if (!b) return; const it = byId(+b.dataset.id); cur[SLOT_OF[it.type]] = it; changed(); };
+  $('.stage-top').onclick = (e) => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; zoom = 1; drawStage(); persist(); };
   $('.stage-bar').onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.v) { sc.view(b.dataset.v); $('[data-a=rotate]').classList.remove('on'); }
-    const a = b.dataset.a;
-    if (a === 'rotate') { sc.setRotate(!sc.rotating); b.classList.toggle('on', sc.rotating); }
-    if (a === 'walk') { sc.setWalk(!sc.walking); b.classList.toggle('on', sc.walking); }
-    if (a === 'reset') sc.reset();
-    if (a === 'snap') {
-      const url = sc.snapshot(); const c = document.createElement('canvas'); const img = new Image();
-      img.onload = () => { const k = 160 / img.height; c.width = img.width * k; c.height = 160; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        store.looks.unshift(c.toDataURL('image/png')); store.looks = store.looks.slice(0, 8); try { save('looks'); } catch {} drawLooks(); toast(t('3d.snapped')); };
-      img.src = url;
-    }
+    const a = e.target.closest('button')?.dataset.a; if (!a) return;
+    if (a === 'prev' || a === 'next') { view = 'model'; model = (model + (a === 'next' ? 1 : MODELS.length - 1)) % MODELS.length; }
+    if (a === 'zin') zoom = Math.min(1.8, zoom + 0.2);
+    if (a === 'zout') zoom = Math.max(0.6, zoom - 0.2);
+    if (a === 'full') { const s = $('#stage'); document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen?.(); }
+    if (a === 'save') { store.outfits.push({ ...outfitIds({ ...cur, score: scoreOutfit(cur, 'daily'), occ: 'daily' }), fav: true }); save('outfits'); drawLooks(); toast(t('3d.snapped')); }
+    drawStage();
   };
-  $('.studio-right .tabs').onclick = (e) => { const b = e.target.closest('.tab'); if (!b) return; $$('.studio-right .tabs .tab').forEach(x => x.classList.toggle('on', x === b)); $('#panelC').style.display = b.dataset.p === 'c' ? 'flex' : 'none'; $('#panelS').style.display = b.dataset.p === 's' ? '' : 'none'; };
-  $('#skins').onclick = (e) => { const b = e.target.closest('.swatch'); if (!b) return; cur.skin = b.dataset.c; $$('#skins .swatch').forEach(x => x.classList.toggle('on', x === b)); sc.setSkin(cur.skin); persist(); };
-  $('#hairs').onclick = (e) => { const b = e.target.closest('.swatch'); if (!b) return; cur.hair = b.dataset.c; $$('#hairs .swatch').forEach(x => x.classList.toggle('on', x === b)); sc.setHair(cur.hair); persist(); };
-  $('#looks').onclick = (e) => { const img = e.target.closest('img'); if (!img) return; const a = document.createElement('a'); a.href = img.src; a.download = 'mywardrobe-obraz.png'; a.click(); };
 };
 
 pages.tryon = () => {
   const tops = store.items.filter(i => ['top', 'outer'].includes(SLOT_OF[i.type]));
-  let sel = tops.find(i => i.id === 3) || tops[0], photo = null, scale = 1, dy = 0;
+  let sel = byId(3) || tops[0], photo = 'assets/img/tryon-orig.jpg', demo = true;
   app.innerHTML = `
   <div class="page-head"><div><h1><span class="spark">✦</span> ${t('t.title')}</h1><p>${t('t.sub')}</p></div></div>
   <div class="tryon">
-    <label class="upload"><input type="file" accept="image/*" id="tFile" hidden>
+    <label class="upload glass"><input type="file" accept="image/*" id="tFile" hidden>
       <div><div class="ic">🖼</div><b>${t('t.upload')}</b><p class="muted">${t('t.fmt')}</p><span class="btn btn-primary" style="margin-top:14px">${t('t.btn')}</span>
       <p><button type="button" class="btn btn-sm btn-ghost" id="demoBtn" style="margin-top:10px">${t('t.demo')}</button></p></div></label>
     <div class="arrow">→</div>
-    <div class="ph" id="orig"><span class="muted">${t('t.orig')}</span></div>
-    <div class="ph" id="res"><canvas id="tCanvas" width="600" height="800"></canvas><span class="cap">${t('t.result')}</span></div>
+    <div class="ph" id="orig"></div>
+    <div class="ph" id="res"></div>
   </div>
-  <div class="card" style="margin-top:18px">
+  <div class="glass panel" style="margin-top:18px">
     <b>${t('t.pick')}</b>
-    <div class="row" style="margin:12px 0" id="tPick">${tops.map(i => `<button class="slot" data-id="${i.id}" style="padding:6px;${i === sel ? 'border-color:var(--p2)' : ''}"><div class="thumb">${thumb(i)}</div></button>`).join('')}</div>
-    <div class="row"><span class="muted">↕</span><input type="range" min="-120" max="120" value="0" id="tY"><span class="muted">⤢</span><input type="range" min="60" max="150" value="100" id="tS"></div>
-    <p class="muted" style="font-size:12.5px;margin-top:10px">${t('t.note')}</p>
+    <div class="row" style="margin:12px 0" id="tPick">${tops.map(i => `<button class="slot pick" data-id="${i.id}"><div class="thumb">${thumb(i)}</div></button>`).join('')}</div>
+    <p class="muted" style="font-size:12.5px">${t('t.note')}</p>
   </div>`;
-  const cv = $('#tCanvas'), cx = cv.getContext('2d');
-  const demoPhoto = () => {
-    const c = document.createElement('canvas'); c.width = 600; c.height = 800; const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#d9d4e8'); g.addColorStop(1, '#a99ccc'); x.fillStyle = g; x.fillRect(0, 0, 600, 800);
-    x.fillStyle = '#e0b48f'; x.beginPath(); x.ellipse(300, 170, 70, 88, 0, 0, Math.PI * 2); x.fill(); x.fillRect(272, 240, 56, 50);
-    x.fillStyle = '#2a1b14'; x.beginPath(); x.ellipse(300, 120, 76, 52, 0, Math.PI, 0); x.fill();
-    x.fillStyle = '#f5f5f5'; x.beginPath(); x.moveTo(170, 300); x.quadraticCurveTo(300, 270, 430, 300); x.lineTo(460, 800); x.lineTo(140, 800); x.closePath(); x.fill();
-    return c.toDataURL('image/jpeg', 0.9);
-  };
   const render = () => {
-    cx.clearRect(0, 0, 600, 800);
-    if (!photo) { cx.fillStyle = 'rgba(255,255,255,.05)'; cx.fillRect(0, 0, 600, 800); return; }
-    const img = new Image(); img.onload = () => {
-      const k = Math.max(600 / img.width, 800 / img.height); const w = img.width * k, h = img.height * k;
-      cx.drawImage(img, (600 - w) / 2, (800 - h) / 2, w, h);
-      const svg = new Image(); const blob = new Blob([svgOf(sel)], { type: 'image/svg+xml' }); const u = URL.createObjectURL(blob);
-      svg.onload = () => { const s = 440 * scale; cx.globalAlpha = 0.95; cx.drawImage(svg, 300 - s / 2, 240 + dy, s, s * 1.15); cx.globalAlpha = 1; URL.revokeObjectURL(u); };
-      svg.src = u;
-    }; img.src = photo;
+    $('#orig').innerHTML = `<img src="${photo}" alt=""><span class="cap">${t('t.orig')}</span>`;
+    $$('#tPick .pick').forEach(b => b.classList.toggle('on', +b.dataset.id === sel.id));
+    const real = demo && sel.id === 3;
+    $('#res').innerHTML = real
+      ? `<img src="assets/img/tryon-result.jpg" alt=""><span class="cap">${t('t.result')}</span>`
+      : `<img src="${photo}" alt="" class="dim"><div class="try-badge">${thumb(sel)}<b>${esc(nm(sel))}</b><small>${t('t.processing')}</small></div><span class="cap">${t('t.result')}</span>`;
   };
-  const setPhoto = (p) => { photo = p; $('#orig').innerHTML = `<img src="${p}" alt=""><span class="cap">${t('t.orig')}</span>`; render(); };
-  $('#tFile').onchange = async (e) => { const f = e.target.files[0]; if (f) setPhoto(await shrinkImage(f, 900)); };
-  $('#demoBtn').onclick = (e) => { e.preventDefault(); setPhoto(demoPhoto()); };
-  $('#tPick').onclick = (e) => { const b = e.target.closest('[data-id]'); if (!b) return; sel = byId(+b.dataset.id); $$('#tPick .slot').forEach(x => x.style.borderColor = x === b ? 'var(--p2)' : ''); render(); };
-  $('#tY').oninput = (e) => { dy = +e.target.value; render(); };
-  $('#tS').oninput = (e) => { scale = e.target.value / 100; render(); };
-  setPhoto(demoPhoto());
+  $('#tFile').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; photo = await shrinkImage(f, 900); demo = false; render(); };
+  $('#demoBtn').onclick = (e) => { e.preventDefault(); photo = 'assets/img/tryon-orig.jpg'; demo = true; render(); };
+  $('#tPick').onclick = (e) => { const b = e.target.closest('[data-id]'); if (!b) return; sel = byId(+b.dataset.id); render(); };
+  render();
+};
+
+pages.settings = () => {
+  app.innerHTML = `
+  <div class="page-head"><div><h1>⚙ ${t('set.title')}</h1></div></div>
+  <div class="settings">
+    <div class="glass panel"><b>${t('set.lang')}</b><div class="tabs" style="margin-top:12px">${[['uz', '🇺🇿 O‘zbek'], ['en', '🇬🇧 English'], ['ru', '🇷🇺 Русский']].map(([l, n]) => `<button class="tab ${l === LANG ? 'on' : ''}" data-lang="${l}">${n}</button>`).join('')}</div></div>
+    <div class="glass panel"><b>${t('set.theme')}</b><div class="tabs" style="margin-top:12px"><button class="tab ${store.theme !== 'light' ? 'on' : ''}" data-theme="dark">☾ ${t('set.dark')}</button><button class="tab ${store.theme === 'light' ? 'on' : ''}" data-theme="light">☀ ${t('set.light')}</button></div></div>
+    <div class="glass panel"><b>${t('set.reset')}</b><p class="muted" style="margin:6px 0 12px;font-size:13px">${t('w.total', { n: store.items.length })}</p><button class="btn btn-ghost" id="resetBtn">↺ ${t('set.reset')}</button></div>
+    <div class="glass panel"><b>${t('set.about')}</b><p class="muted" style="margin-top:8px;line-height:1.5">${t('set.aboutT')}</p><p style="margin-top:10px" class="grad-text"><b>${t('slogan')}</b></p></div>
+  </div>`;
+  $$('[data-lang]', app).forEach(b => b.onclick = () => { window.LANG = b.dataset.lang; localStorage.setItem('mw_lang', LANG); applyStatic(); route(); });
+  $$('[data-theme]', app).forEach(b => b.onclick = () => { store.theme = b.dataset.theme; save('theme'); document.body.classList.toggle('light', store.theme === 'light'); route(); });
+  $('#resetBtn').onclick = () => { ['items2', 'outfits', 'plan', 'studio2'].forEach(k => localStorage.removeItem('mw_' + k)); store.items = structuredClone(DEMO_ITEMS); store.outfits = []; store.plan = {}; store.studio = null; toast(t('set.resetDone')); route(); };
 };
 
 pages.calendar = () => {
@@ -477,7 +505,7 @@ pages.calendar = () => {
       $('#cal').innerHTML = `<div class="week">${ds.map((d, i) => { const o = outfitFor(d), w = weather(d); return `
         <div class="day ${+d === +today ? 'today' : ''}" data-k="${key(d)}" title="${t('c.change')}">
           <div class="dn">${days[i]}</div><div class="dd">${d.getDate()}</div>
-          <div class="look">${o ? [o.outer || o.top, o.pants].filter(Boolean).map(p => svgOf(p)).join('') : ''}</div>
+          <div class="look">${o ? [o.outer || o.top, o.pants].filter(Boolean).map(p => thumb(p)).join('') : ''}</div>
           <div class="w">${w.ic} ${w.t}°</div></div>`; }).join('')}</div>
         <p class="muted" style="margin-top:14px;font-size:13px">↻ ${t('c.change')}</p>`;
     } else {
@@ -494,7 +522,7 @@ pages.calendar = () => {
     const el = e.target.closest('[data-k]'); if (!el) return; const d = new Date(el.dataset.k + 'T00:00:00');
     const opts = generateOutfits({ occ: 'daily', season: seasonOf(d), seed: Date.now() % 1000, count: 3 });
     modal(`<h3>${d.getDate()} ${t('c.months')[d.getMonth()]} — ${t('c.plan')}</h3>
-      <div class="outfit-grid" style="grid-template-columns:repeat(3,1fr);gap:10px">${opts.map((o, i) => `<button class="card outfit" data-i="${i}" style="padding:8px"><div class="pieces" style="margin:0">${outfitPieces(o).slice(0, 4).map(p => `<div>${svgOf(p)}</div>`).join('')}</div><span class="score" style="margin-top:6px">${o.score}%</span></button>`).join('')}</div>
+      <div class="outfit-grid" style="grid-template-columns:repeat(3,1fr);gap:10px">${opts.map((o, i) => `<button class="card outfit" data-i="${i}" style="padding:8px"><div class="pieces" style="margin:0">${outfitPieces(o).slice(0, 4).map(p => `<div>${thumb(p)}</div>`).join('')}</div><span class="score" style="margin-top:6px">${o.score}%</span></button>`).join('')}</div>
       <div class="actions"><button class="btn btn-ghost" id="mc">${t('cancel')}</button></div>`, (box, close) => {
       $('#mc', box).onclick = close;
       box.querySelector('.outfit-grid').onclick = (ev) => { const b = ev.target.closest('[data-i]'); if (!b) return; store.plan[el.dataset.k] = outfitIds(opts[+b.dataset.i]); save('plan'); close(); toast(t('c.planned')); draw(); };
@@ -504,10 +532,9 @@ pages.calendar = () => {
 
 pages.shopping = () => {
   const samples = [
-    { id: 'n1', type: 'jacket', color: '#15151d', name: { uz: 'Qora kurtka', en: 'Black jacket', ru: 'Чёрная куртка' }, style: 'street', season: 'autumn' },
-    { id: 'n2', type: 'shirt', color: '#f5f5f5', name: { uz: 'Oq ko‘ylak', en: 'White shirt', ru: 'Белая рубашка' }, style: 'formal', season: 'all' },
-    { id: 'n3', type: 'sneakers', color: '#f8f8f8', name: { uz: 'Oq krossovka', en: 'White sneakers', ru: 'Белые кроссовки' }, style: 'casual', season: 'all' },
-    { id: 'n4', type: 'pants', color: '#16a34a', name: { uz: 'Yashil shim', en: 'Green trousers', ru: 'Зелёные брюки' }, style: 'street', season: 'summer' },
+    { id: 'n1', type: 'jacket', color: '#111318', photo: 'assets/img/jacket-bomber.jpg', name: { uz: 'Qora bomber kurtka', en: 'Black bomber jacket', ru: 'Чёрный бомбер' }, style: 'street', season: 'autumn' },
+    { id: 'n2', type: 'tshirt', color: '#f5f5f5', photo: 'assets/img/tee-white.jpg', name: { uz: 'Oq futbolka', en: 'White T-shirt', ru: 'Белая футболка' }, style: 'casual', season: 'all' },
+    { id: 'n3', type: 'jeans', color: '#4f7bb5', photo: 'assets/img/jeans-blue.jpg', name: { uz: 'Ko‘k jinsi', en: 'Blue jeans', ru: 'Синие джинсы' }, style: 'casual', season: 'all' },
   ];
   let item = samples[0];
   app.innerHTML = `
@@ -519,7 +546,7 @@ pages.shopping = () => {
       <label class="btn btn-primary" style="margin-top:12px;width:100%;justify-content:center">${t('sh.btn')}<input type="file" accept="image/*" id="shFile" hidden></label>
       <select class="sel" id="shType" style="width:100%;margin-top:10px">${Object.keys(SLOT_OF).map(ty => `<option value="${ty}">${t('cat.' + TYPE_CAT[ty])} — ${ty}</option>`).join('')}</select>
       <p class="muted" style="margin:14px 0 8px;font-size:13px">${t('sh.pick')}</p>
-      <div class="row" id="shSamples" style="justify-content:center">${samples.map(s => `<button class="slot" data-s="${s.id}" style="padding:4px"><div class="thumb">${svgOf(s)}</div></button>`).join('')}</div>
+      <div class="row" id="shSamples" style="justify-content:center">${samples.map(s => `<button class="slot" data-s="${s.id}" style="padding:4px"><div class="thumb">${thumb(s)}</div></button>`).join('')}</div>
     </div>
     <div class="card" id="shRes"></div>
     <div class="card"><div class="pairs" id="shPairs"></div></div>
@@ -549,7 +576,7 @@ pages.stats = () => {
   const active = items.filter(i => i.wears >= 10).length, rare = items.filter(i => i.wears > 0 && i.wears < 10).length, never = items.filter(i => !i.wears).length;
   const pct = (x) => n ? Math.round(x / n * 100) : 0;
   const top = [...items].sort((a, b) => b.wears - a.wears).slice(0, 4);
-  const cats = ['tops', 'shirts', 'pants', 'outer', 'shoes', 'dress', 'acc'].map(c => ({ c, v: items.filter(i => TYPE_CAT[i.type] === c).length }));
+  const cats = ['tops', 'shirts', 'pants', 'outer', 'shoes', 'dress', 'acc'].map(c => ({ c, v: items.filter(i => TYPE_CAT[i.type] === c).length })).filter(c => c.v);
   const maxC = Math.max(1, ...cats.map(c => c.v));
   const R = 60, C = 2 * Math.PI * R; const segs = [[active, '#a855f7'], [rare, '#ec4899'], [never, '#4b5563']]; let off = 0;
   const donut = `<svg viewBox="0 0 160 160" width="170" height="170"><g transform="rotate(-90 80 80)">${segs.map(([v, c]) => { const l = n ? v / n * C : 0; const s = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${l} ${C - l}" stroke-dashoffset="${-off}"/>`; off += l; return s; }).join('')}</g><text x="80" y="80" text-anchor="middle" fill="currentColor" font-size="26" font-weight="800">${pct(active)}%</text><text x="80" y="100" text-anchor="middle" fill="#a9a1cc" font-size="11">${t('sx.activeL')}</text></svg>`;
@@ -585,13 +612,14 @@ function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   const [path, qs] = (location.hash.replace(/^#\/?/, '') || '').split('?');
   const name = pages[path] ? path : 'home';
+  const params = Object.fromEntries(new URLSearchParams(qs || ''));
+  document.body.classList.toggle('landing', name === 'home');
   // chap menyuda faqat joriy sahifa belgilanadi
   $$('#sidebar a').forEach(a => a.classList.toggle('active', a.dataset.route === name));
   $('#sidebar').classList.remove('open');
-  const q = new URLSearchParams(qs || '').get('q') || '';
-  pages[name](q);
+  pages[name](params.q || '', params);
   document.title = (name === 'home' ? '' : t('nav.' + name) + ' · ') + 'MyWardrobe';
-  window.scrollTo(0, 0);
+  if (!params.s) window.scrollTo(0, 0);
 }
 
 document.body.classList.toggle('light', store.theme === 'light');
@@ -600,7 +628,10 @@ $('#langBtn').onclick = (e) => { e.stopPropagation(); $('#langMenu').classList.t
 document.addEventListener('click', () => $('#langMenu').classList.remove('open'));
 $('#langMenu').onclick = (e) => { const b = e.target.closest('[data-lang]'); if (!b) return; window.LANG = b.dataset.lang; localStorage.setItem('mw_lang', LANG); applyStatic(); route(); };
 $('#menuToggle').onclick = () => $('#sidebar').classList.toggle('open');
-$('#globalSearch').onkeydown = (e) => { if (e.key === 'Enter') location.hash = '#/wardrobe?q=' + encodeURIComponent(e.target.value); };
+$('#globalSearch').onkeydown = (e) => { if (e.key === 'Enter') { $('#searchPop').hidden = true; location.hash = '#/wardrobe?q=' + encodeURIComponent(e.target.value); } };
+$('#searchBtn').onclick = (e) => { e.stopPropagation(); const p = $('#searchPop'); p.hidden = !p.hidden; if (!p.hidden) $('#globalSearch').focus(); };
+$('#searchPop').onclick = (e) => e.stopPropagation();
+document.addEventListener('click', () => { $('#searchPop').hidden = true; });
 window.addEventListener('hashchange', route);
 applyStatic();
 route();

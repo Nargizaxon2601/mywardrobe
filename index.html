@@ -9,11 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<script type="importmap">
-{ "imports": {
-  "three": "./js/vendor/three.module.js"
-} }
-</script>
 </head>
 <body>
 <div class="bg-orbs"><i></i><i></i><i></i></div>
@@ -21,13 +16,20 @@
 <header class="topbar">
   <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
   <a href="#/" class="logo">
-    <span class="logo-mark"><svg viewBox="0 0 64 64"><path d="M32 12a7 7 0 0 1 7 7c0 3.5-3.5 5-7 7v4L10 46h44L32 30" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="logo-mark"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e9d5ff"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs><path d="M32 8a6 6 0 0 1 6 6c0 3-3 4.5-6 6.5v3.5M32 24 8 52c6 4 12-2 16-10l8-12 8 12c4 8 10 14 16 10L32 24" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span class="logo-text"><b>MyWardrobe</b><small>AI Fashion Assistant</small></span>
   </a>
-  <span class="beta-pill" data-i18n="beta">Beta versiya</span>
+  <nav class="top-nav">
+    <a href="#/" class="on"><i>⌂</i><span data-i18n="tn.home">Bosh sahifa</span></a>
+    <a href="#/?s=features"><i>⬡</i><span data-i18n="tn.features">Imkoniyatlar</span></a>
+    <a href="#/?s=how"><i>▷</i><span data-i18n="tn.how">Qanday ishlaydi?</span></a>
+    <a href="#/?s=pricing"><i>◇</i><span data-i18n="tn.pricing">Narxlar</span></a>
+    <a href="#/studio"><i>⬡</i><span>3D Studio</span></a>
+  </nav>
   <div class="top-actions">
-    <div class="search"><span>⌕</span><input id="globalSearch" data-i18n-ph="searchPh" placeholder="Kiyim qidirish..."></div>
-    <button class="icon-btn" id="themeBtn" title="Theme" style="font-size:18px">☾</button>
+    <button class="icon-btn round" id="searchBtn" title="Search">⌕</button>
+    <button class="icon-btn round bell" title="Bildirishnomalar">🔔<em></em></button>
+    <div class="theme-pill" id="themeBtn" title="Theme"><span class="sun">☀</span><span class="moon">☾</span></div>
     <div class="lang">
       <button class="lang-btn" id="langBtn"><span id="langFlag">🇺🇿</span> <span id="langCode">UZ</span> ▾</button>
       <div class="lang-menu" id="langMenu">
@@ -36,9 +38,12 @@
         <button data-lang="ru">🇷🇺 RU · Русский</button>
       </div>
     </div>
-    <div class="avatar-chip" title="Profil">N</div>
+    <a href="#/wardrobe" class="btn btn-outline auth" data-i18n="tn.login">Kirish</a>
+    <a href="#/wardrobe" class="btn btn-primary auth" data-i18n="tn.signup">Ro‘yxatdan o‘tish</a>
+    <a href="#/settings" class="avatar-chip app-only" title="Profil"><img src="assets/img/tryon-orig.jpg" alt=""></a>
   </div>
 </header>
+<div class="search-pop" id="searchPop" hidden><input id="globalSearch" data-i18n-ph="searchPh" placeholder="Kiyim qidirish..."></div>
 
 <div class="layout">
   <nav class="sidebar" id="sidebar">
@@ -56,6 +61,7 @@
       <b data-i18n="side.title">Beta versiya</b>
       <p data-i18n="side.text">Loyiha sinov bosqichida. Fikringiz biz uchun muhim!</p>
     </div>
+    <a href="#/settings" data-route="settings"><i>⚙</i><span data-i18n="nav.settings">Sozlamalar</span></a>
   </nav>
   <main id="app" class="content"></main>
 </div>

@@ -36,26 +36,15 @@ window.TYPE_CAT = { tshirt:'tops', hoodie:'tops', shirt:'shirts', jacket:'outer'
 
 const N = (uz,en,ru) => ({uz,en,ru});
 window.DEMO_ITEMS = [
- {id:1, type:'tshirt', color:'#f5f5f5', name:N('Oq futbolka','White T-shirt','Белая футболка'), season:'summer', style:'casual', wears:24, fav:true},
- {id:2, type:'hoodie', color:'#1f2230', name:N('Qora xudi','Black hoodie','Чёрное худи'), season:'autumn', style:'street', wears:15},
- {id:3, type:'jacket', color:'#e8dcc4', name:N('Bej kurtka','Beige jacket','Бежевая куртка'), season:'spring', style:'casual', wears:12, fav:true},
- {id:4, type:'jacket', color:'#6b93c4', name:N('Jinsi kurtka','Denim jacket','Джинсовая куртка'), season:'spring', style:'street', wears:6},
- {id:5, type:'cargo', color:'#222431', name:N('Qora kargo shim','Black cargo pants','Чёрные карго'), season:'all', style:'street', wears:19},
- {id:6, type:'jeans', color:'#4f7bb5', name:N('Ko‘k jinsi','Blue jeans','Синие джинсы'), season:'all', style:'casual', wears:18},
- {id:7, type:'pants', color:'#cbb48f', name:N('Bej shim','Beige chinos','Бежевые чиносы'), season:'summer', style:'casual', wears:9},
- {id:8, type:'sneakers', color:'#f8f8f8', name:N('Oq krossovka','White sneakers','Белые кроссовки'), season:'all', style:'casual', wears:30, fav:true},
- {id:9, type:'cap', color:'#15151d', name:N('Qora kepka','Black cap','Чёрная кепка'), season:'summer', style:'street', wears:4},
- {id:10, type:'shirt', color:'#dbe7f5', name:N('Havorang ko‘ylak','Light blue shirt','Голубая рубашка'), season:'all', style:'formal', wears:7},
- {id:11, type:'coat', color:'#3a2f2a', name:N('Jigarrang palto','Brown coat','Коричневое пальто'), season:'winter', style:'formal', wears:3},
- {id:12, type:'boots', color:'#3b2a20', name:N('Charm botinka','Leather boots','Кожаные ботинки'), season:'winter', style:'formal', wears:5},
- {id:13, type:'dress', color:'#7c3aed', name:N('Binafsha ko‘ylak','Purple dress','Фиолетовое платье'), season:'summer', style:'formal', wears:2},
- {id:14, type:'skirt', color:'#111827', name:N('Qora yubka','Black skirt','Чёрная юбка'), season:'all', style:'formal', wears:4},
- {id:15, type:'heels', color:'#111111', name:N('Qora tufli','Black heels','Чёрные туфли'), season:'all', style:'formal', wears:1},
- {id:16, type:'bag', color:'#d9c3a5', name:N('Bej sumka','Beige bag','Бежевая сумка'), season:'all', style:'casual', wears:8},
- {id:17, type:'watch', color:'#2b2b2b', name:N('Soat','Watch','Часы'), season:'all', style:'formal', wears:14},
- {id:18, type:'tshirt', color:'#111318', name:N('Qora futbolka','Black T-shirt','Чёрная футболка'), season:'summer', style:'street', wears:11},
- {id:19, type:'hoodie', color:'#9ca3af', name:N('Kulrang xudi','Grey hoodie','Серое худи'), season:'autumn', style:'sport', wears:0},
- {id:20, type:'glasses', color:'#1f1f1f', name:N('Ko‘zoynak','Sunglasses','Солнцезащитные очки'), season:'summer', style:'street', wears:0}
+ {id:1, type:'tshirt', color:'#f5f5f5', photo:'assets/img/tee-white.jpg', name:N('Oq futbolka','White T-shirt','Белая футболка'), season:'all', style:'casual', wears:24, fav:true},
+ {id:2, type:'jacket', color:'#15151d', photo:'assets/img/jacket-black.jpg', name:N('Qora kurtka','Black jacket','Чёрная куртка'), season:'autumn', style:'street', wears:15},
+ {id:3, type:'hoodie', color:'#e8dcc4', photo:'assets/img/hoodie-beige.jpg', name:N('Bej xudi','Beige hoodie','Бежевое худи'), season:'spring', style:'casual', wears:12, fav:true},
+ {id:4, type:'jacket', color:'#6b93c4', photo:'assets/img/jacket-denim.jpg', name:N('Jinsi kurtka','Denim jacket','Джинсовая куртка'), season:'spring', style:'street', wears:6},
+ {id:5, type:'cargo', color:'#222431', photo:'assets/img/cargo-black.jpg', name:N('Qora kargo shim','Black cargo pants','Чёрные карго'), season:'all', style:'street', wears:19},
+ {id:6, type:'jeans', color:'#4f7bb5', photo:'assets/img/jeans-blue.jpg', name:N('Ko‘k jinsi','Blue jeans','Синие джинсы'), season:'all', style:'casual', wears:18},
+ {id:7, type:'cargo', color:'#e8dcc4', photo:'assets/img/pants-beige.jpg', name:N('Bej shim','Beige trousers','Бежевые брюки'), season:'summer', style:'casual', wears:9},
+ {id:8, type:'sneakers', color:'#f8f8f8', photo:'assets/img/sneakers-white.jpg', name:N('Oq krossovka','White sneakers','Белые кроссовки'), season:'all', style:'casual', wears:30, fav:true},
+ {id:9, type:'cap', color:'#15151d', photo:'assets/img/cap-black.jpg', name:N('Qora kepka','Black cap','Чёрная кепка'), season:'summer', style:'street', wears:4}
 ];
 window.COLORS = [
  {hex:'#f5f5f5',n:N('Oq','White','Белый')},{hex:'#15151d',n:N('Qora','Black','Чёрный')},{hex:'#e8dcc4',n:N('Bej','Beige','Бежевый')},
