@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyWardrobe — AI Fashion Assistant</title>
+<meta name="description" content="MyWardrobe — Sening garderobing, sening uslubing, cheksiz imkoniyatlar!">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%238b5cf6'/><path d='M32 14a6 6 0 0 1 6 6c0 3-3 4-6 6v4L12 44h40L32 30' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./js/vendor/three.module.js"
+} }
+</script>
+</head>
+<body>
+<div class="bg-orbs"><i></i><i></i><i></i></div>
+
+<header class="topbar">
+  <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+  <a href="#/" class="logo">
+    <span class="logo-mark"><svg viewBox="0 0 64 64"><path d="M32 12a7 7 0 0 1 7 7c0 3.5-3.5 5-7 7v4L10 46h44L32 30" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="logo-text"><b>MyWardrobe</b><small>AI Fashion Assistant</small></span>
+  </a>
+  <span class="beta-pill" data-i18n="beta">Beta versiya</span>
+  <div class="top-actions">
+    <div class="search"><span>⌕</span><input id="globalSearch" data-i18n-ph="searchPh" placeholder="Kiyim qidirish..."></div>
+    <button class="icon-btn" id="themeBtn" title="Theme" style="font-size:18px">☾</button>
+    <div class="lang">
+      <button class="lang-btn" id="langBtn"><span id="langFlag">🇺🇿</span> <span id="langCode">UZ</span> ▾</button>
+      <div class="lang-menu" id="langMenu">
+        <button data-lang="uz">🇺🇿 UZ · O‘zbek tili</button>
+        <button data-lang="en">🇬🇧 EN · English</button>
+        <button data-lang="ru">🇷🇺 RU · Русский</button>
+      </div>
+    </div>
+    <div class="avatar-chip" title="Profil">N</div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <a href="#/" data-route="home"><i>⌂</i><span data-i18n="nav.home">Bosh sahifa</span></a>
+    <a href="#/wardrobe" data-route="wardrobe"><i>👕</i><span data-i18n="nav.wardrobe">Mening garderobim</span></a>
+    <a href="#/stylist" data-route="stylist"><i>✦</i><span data-i18n="nav.stylist">AI Stilist</span></a>
+    <a href="#/outfits" data-route="outfits"><i>❖</i><span data-i18n="nav.outfits">Kombinatsiyalar</span></a>
+    <a href="#/studio" data-route="studio"><i>⬡</i><span data-i18n="nav.studio">3D Studio</span></a>
+    <a href="#/tryon" data-route="tryon"><i>◎</i><span data-i18n="nav.tryon">Virtual Try-On</span></a>
+    <a href="#/calendar" data-route="calendar"><i>▦</i><span data-i18n="nav.calendar">Kiyim taqvimi</span></a>
+    <a href="#/shopping" data-route="shopping"><i>🛍</i><span data-i18n="nav.shopping">Aqlli xarid</span></a>
+    <a href="#/stats" data-route="stats"><i>▮</i><span data-i18n="nav.stats">Statistika</span></a>
+    <div class="side-spacer"></div>
+    <div class="side-card">
+      <b data-i18n="side.title">Beta versiya</b>
+      <p data-i18n="side.text">Loyiha sinov bosqichida. Fikringiz biz uchun muhim!</p>
+    </div>
+  </nav>
+  <main id="app" class="content"></main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="modal-box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
